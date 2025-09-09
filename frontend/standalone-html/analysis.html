@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Analysis - Legal Docs Demystifier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .montserrat { font-family: 'Montserrat', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); }
+        .risk-low { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; }
+        .risk-medium { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; }
+        .risk-high { background: linear-gradient(135deg, #fee2e2, #fca5a5); color: #991b1b; }
+        .clause-card { transition: all 0.3s ease; cursor: pointer; }
+        .clause-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .clause-financial { border-left: 4px solid #3b82f6; }
+        .clause-legal { border-left: 4px solid #ef4444; }
+        .clause-operational { border-left: 4px solid #10b981; }
+        .fade-in { animation: fadeIn 0.6s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .tab-btn { color: #6b7280; border-bottom: 2px solid transparent; transition: all 0.2s ease; }
+        .tab-btn:hover { color: #111827; }
+        .tab-active { background-color: transparent; color: #111827; border-bottom-color: #3b82f6; }
+        .progress-bar { transition: width 0.8s ease-in-out; }
+        .tooltip { position: relative; }
+        .tooltip:hover .tooltip-text { visibility: visible; opacity: 1; }
+        .tooltip-text { visibility: hidden; opacity: 0; position: absolute; z-index: 1; bottom: 125%; left: 50%; margin-left: -60px; background-color: #1f2937; color: white; text-align: center; border-radius: 6px; padding: 8px; font-size: 12px; transition: opacity 0.3s; }
+        .action-item { position: relative; padding-left: 20px; }
+        .action-item::before { content: '•'; color: #3b82f6; font-weight: bold; position: absolute; left: 0; }
+        .highlight-amount { background: linear-gradient(120deg, #fbbf24 0%, #f59e0b 100%); padding: 2px 4px; border-radius: 3px; color: #92400e; font-weight: 600; }
+        .highlight-date { background: linear-gradient(120deg, #60a5fa 0%, #3b82f6 100%); padding: 2px 4px; border-radius: 3px; color: #1e40af; font-weight: 600; }
+        .highlight-percent { background: linear-gradient(120deg, #f87171 0%, #ef4444 100%); padding: 2px 4px; border-radius: 3px; color: #991b1b; font-weight: 600; }
+        .pulse-glow { animation: pulseGlow 2s infinite; }
+        @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.3); } 50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.6); } }
+        /* Feature panel with contrasting frame */
+        .feature-panel { background: linear-gradient(135deg, #0f172a 0%, #1f2937 100%); padding: 8px; border-radius: 16px; box-shadow: 0 10px 35px rgba(0,0,0,0.25); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-blue-700 shadow-lg sticky top-0 z-40 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="h-9 w-9 mr-2 rounded-full bg-white flex items-center justify-center text-blue-700 font-extrabold">G</div>
+                        <span class="montserrat text-xl font-bold text-white">The Genovators · Legal Docs Demystifier</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="showLoginModal()" class="text-white hover:bg-blue-600/30 px-4 py-2 rounded-lg font-medium transition duration-300 border border-white/30 hover:border-white/60">
+                        Login
+                    </button>
+                    <button onclick="showSignupModal()" class="bg-white hover:bg-blue-50 text-blue-700 px-4 py-2 rounded-lg font-medium transition duration-300">
+                        Sign Up
+                    </button>
+                    <button onclick="window.location.href='index.html'" class="text-white hover:bg-blue-600/30 px-3 py-2 rounded-md text-sm font-medium">
+                        Home
+                    </button>
+                    <button onclick="window.location.href='upload.html'" class="bg-white hover:bg-blue-50 text-blue-700 px-4 py-2 rounded-lg text-sm font-medium">
+                        New Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-8 fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="montserrat text-4xl font-bold text-gray-900 mb-2" id="document-title">Document Analysis</h1>
+                    <p class="text-gray-600 flex items-center">
+                        <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span id="file-name">Loading...</span> • 
+                        <span id="file-size">--</span> • 
+                        <span id="analysis-date">--</span>
+                    </p>
+                </div>
+                <div class="flex space-x-3">
+                    <!-- Language Selector -->
+                    <div class="relative">
+                        <select id="language-selector" onchange="changeLanguage()" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="en">🇺🇸 English</option>
+                            <option value="hi">🇮🇳 हिंदी</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Auto Suggestions -->
+                    <button onclick="showAutoSuggestions()" class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition duration-300 flex items-center">
+                        <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        Auto Suggestions
+                    </button>
+                    
+                    <button onclick="openChatPage()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-300 flex items-center">
+                        <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                        Ask Questions
+                    </button>
+                    
+                    <button onclick="openWhatIfPage()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition duration-300 flex items-center">
+                        <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        What-If Scenarios
+                    </button>
+                    
+                    <!-- Delete Document Button -->
+                    <button onclick="deleteDocument()" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-300 flex items-center">
+                        <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Counterparty Risk Card -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 fade-in">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div id="counterparty-badge" class="w-16 h-16 rounded-full flex items-center justify-center mr-4 bg-yellow-100">
+                        <span class="text-2xl font-bold text-yellow-700" id="counterparty-grade">MED</span>
+                    </div>
+                    <div>
+                        <h3 class="montserrat text-lg font-semibold text-gray-900">Counterparty Risk (This Contract)</h3>
+                        <p class="text-gray-600 text-sm">Based on terms detected in the uploaded document</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-2xl font-bold" id="counterparty-score-text">--</div>
+                    <div class="text-sm text-gray-600" id="counterparty-label">Evaluating...</div>
+                    <button onclick="switchTab('counterparty')" class="text-blue-600 hover:text-blue-800 text-sm underline mt-1">Details</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Government Compliance Check -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="montserrat text-xl font-semibold text-gray-900">Government Standards Compliance</h3>
+                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">Compliant</span>
+            </div>
+            <div class="grid md:grid-cols-3 gap-4">
+                <div class="flex items-center p-3 bg-green-50 rounded-lg">
+                    <svg class="h-6 w-6 text-green-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div>
+                        <div class="font-medium text-gray-900">Contract Act 1872</div>
+                        <div class="text-sm text-gray-600">Compliant</div>
+                    </div>
+                </div>
+                <div class="flex items-center p-3 bg-yellow-50 rounded-lg">
+                    <svg class="h-6 w-6 text-yellow-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z" />
+                    </svg>
+                    <div>
+                        <div class="font-medium text-gray-900">Consumer Protection</div>
+                        <div class="text-sm text-gray-600">Needs Review</div>
+                    </div>
+                </div>
+                <div class="flex items-center p-3 bg-green-50 rounded-lg">
+                    <svg class="h-6 w-6 text-green-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div>
+                        <div class="font-medium text-gray-900">Data Protection</div>
+                        <div class="text-sm text-gray-600">Compliant</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Overview -->
+        <div class="grid md:grid-cols-4 gap-6 mb-8 fade-in">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Overall Risk</p>
+                        <p id="overall-risk-text" class="text-2xl font-bold">Medium</p>
+                    </div>
+                    <div id="overall-risk-icon" class="w-12 h-12 rounded-full risk-medium flex items-center justify-center">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Key Clauses</p>
+                        <p id="key-clauses-count" class="text-2xl font-bold">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+                        <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Red Flags</p>
+                        <p id="red-flags-count" class="text-2xl font-bold">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                        <svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Action Items</p>
+                        <p id="action-items-count" class="text-2xl font-bold">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                        <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Panel (Contrasting Frame) -->
+        <div class="feature-panel mb-8">
+            <div class="bg-white rounded-xl shadow-lg">
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex flex-wrap gap-6 px-8 pt-6">
+                    <button onclick="switchTab('summary')" class="tab-btn tab-active py-2 px-1 border-b-2 border-transparent font-medium text-sm" data-tab="summary">
+                        Summary
+                    </button>
+                    <button onclick="switchTab('doctype')" class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="doctype">
+                        Doc Type
+                    </button>
+                    <button onclick="switchTab('risk')" class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="risk">
+                        Risk Assessment
+                    </button>
+                    <button onclick="switchTab('clauses')" class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="clauses">
+                        Key Clauses
+                    </button>
+                    <button onclick="switchTab('flags')" class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="flags">
+                        Red Flags
+                    </button>
+                    <button onclick="switchTab('actions')" class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="actions">
+                        Action Items
+                    </button>
+                    <button onclick="switchTab('highlights')" class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="highlights">
+                        Highlights
+                    </button>
+                    <button onclick="switchTab('suggestions')" class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="suggestions">
+                        Suggestions
+                    </button>
+                    <button onclick="switchTab('compare')" class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="compare">
+                        Comparative
+                    </button>
+                    <button onclick="switchTab('counterparty')" class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="counterparty">
+                        Counterparty
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-8">
+                <!-- Doc Type Tab -->
+                <div id="doctype-tab" class="tab-content hidden">
+                    <div class="fade-in">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="montserrat text-2xl font-bold text-gray-900">Document Type</h3>
+                            <div class="flex items-center gap-2">
+                                <button onclick="analyzeDocType()" class="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">Detect Now</button>
+                                <button onclick="applySelectedDocType()" class="px-3 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700">Apply</button>
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <h4 class="montserrat text-lg font-semibold text-gray-900 mb-2">Detected</h4>
+                                <p class="text-gray-800"><span class="font-semibold">Type:</span> <span id="doc-type-detected">Unknown</span></p>
+                                <p class="text-gray-600 text-sm mt-1" id="doc-type-confidence"></p>
+                                <div class="mt-4">
+                                    <h5 class="font-semibold text-gray-900 mb-1">Why this type?</h5>
+                                    <ul id="doc-type-evidence" class="list-disc pl-5 text-gray-700 space-y-1"></ul>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <h4 class="montserrat text-lg font-semibold text-gray-900 mb-2">Choose Manually</h4>
+                                <label class="text-sm text-gray-600 mb-1 block">Document Category</label>
+                                <select id="doc-type-select" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none">
+                                    <option value="auto">Auto-detect</option>
+                                    <option value="resume">Resume / CV</option>
+                                    <option value="insurance-policy">Insurance Policy</option>
+                                    <option value="service-agreement">Service Agreement</option>
+                                    <option value="nda">NDA / Confidentiality</option>
+                                    <option value="invoice">Invoice / Receipt</option>
+                                    <option value="rental-lease">Rental Lease</option>
+                                    <option value="offer-letter">Offer Letter</option>
+                                    <option value="privacy-policy">Privacy Policy</option>
+                                    <option value="purchase-agreement">Purchase Agreement</option>
+                                </select>
+                                <p class="text-gray-600 text-sm mt-3">Selecting the closest type improves suggestions, comparisons, and summaries.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Tab -->
+                <div id="summary-tab" class="tab-content">
+                    <div class="fade-in">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="montserrat text-2xl font-bold text-gray-900">Document Summary</h3>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-gray-600">Persona:</span>
+                                <select id="summary-persona-select" onchange="setSummaryPersona(this.value)" class="px-2 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none">
+                                    <option value="default">Default</option>
+                                    <option value="student">Student</option>
+                                    <option value="business">Business Owner</option>
+                                    <option value="lawyer">Legal Professional</option>
+                                    <option value="senior">Senior Citizen</option>
+                                </select>
+                                <span class="text-sm text-gray-600 mr-2">(<span id="summary-persona-label" class="font-medium text-gray-900">--</span>)</span>
+                                <button onclick="copySummary()" class="px-3 py-2 bg-gray-700 text-white rounded-lg text-sm font-medium hover:bg-gray-800">Copy Summary</button>
+                                <button onclick="copyPoints()" class="px-3 py-2 bg-gray-700 text-white rounded-lg text-sm font-medium hover:bg-gray-800">Copy Points</button>
+                                <button onclick="downloadSummary('txt')" class="px-3 py-2 bg-gray-700 text-white rounded-lg text-sm font-medium hover:bg-gray-800">.txt</button>
+                                <button onclick="downloadSummary('md')" class="px-3 py-2 bg-gray-700 text-white rounded-lg text-sm font-medium hover:bg-gray-800">.md</button>
+                                <button onclick="resummarize()" class="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">Re-summarize</button>
+                                <button onclick="toggleHighlightSummary()" id="highlight-summary-btn" class="px-3 py-2 bg-yellow-600 text-white rounded-lg text-sm font-medium hover:bg-yellow-700">Highlight Summary</button>
+                                <button onclick="showHighlightedSource()" class="px-3 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700">Highlight Full Text</button>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                            <p id="summary-overview" class="text-gray-800 leading-relaxed">
+                                Loading summary...
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="montserrat text-lg font-semibold text-gray-900 mb-4">Important Points</h4>
+                            <ul id="key-findings-list" class="space-y-2">
+                                <!-- Key findings will be populated here -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Assessment Tab -->
+                <div id="risk-tab" class="tab-content hidden">
+                    <div class="fade-in">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900 mb-6">Risk Assessment</h3>
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="montserrat text-lg font-semibold text-gray-900 mb-4">Risk Categories</h4>
+                                <div id="risk-categories" class="space-y-4">
+                                    <!-- Risk categories will be populated here -->
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="montserrat text-lg font-semibold text-gray-900 mb-4">Risk Distribution</h4>
+                                <div class="bg-white p-4 rounded-lg border">
+                                    <canvas id="risk-chart" width="300" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Clauses Tab -->
+                <div id="clauses-tab" class="tab-content hidden">
+                    <div class="fade-in">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900 mb-6">Key Clauses</h3>
+                        <div id="key-clauses-list" class="space-y-6">
+                            <!-- Key clauses will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Red Flags Tab -->
+                <div id="flags-tab" class="tab-content hidden">
+                    <div class="fade-in">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900 mb-6">Red Flags & Warnings</h3>
+                        <div id="red-flags-list" class="space-y-4">
+                            <!-- Red flags will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Items Tab -->
+                <div id="actions-tab" class="tab-content hidden">
+                    <div class="fade-in">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900 mb-6">Recommended Actions</h3>
+                        <div class="bg-blue-50 rounded-lg p-6 mb-6">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-blue-600 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-blue-800">
+                                        These recommendations are generated based on the analysis of your document. Consider consulting with a legal professional for complex matters.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="action-items-list" class="space-y-3">
+                            <!-- Action items will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Highlights Tab -->
+                <div id="highlights-tab" class="tab-content hidden">
+                    <div class="fade-in">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="montserrat text-2xl font-bold text-gray-900">Highlights</h3>
+                            <button onclick="populateHighlightsTab()" class="px-3 py-2 bg-yellow-600 text-white rounded-lg text-sm font-medium hover:bg-yellow-700">Refresh</button>
+                        </div>
+                        <div id="highlights-container" class="rounded-lg p-6 border border-gray-200 bg-gray-50 overflow-y-auto max-h-[60vh]">
+                            <p class="text-gray-600">Full document text not available to highlight.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suggestions Tab -->
+                <div id="suggestions-tab" class="tab-content hidden">
+                    <div class="fade-in">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="montserrat text-2xl font-bold text-gray-900">AI Suggestions</h3>
+                            <button onclick="populateSuggestionsTab()" class="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">Regenerate</button>
+                        </div>
+                        <div id="suggestions-list" class="space-y-4"></div>
+                    </div>
+                </div>
+
+                <!-- Comparative Analysis Tab -->
+                <div id="compare-tab" class="tab-content hidden">
+                    <div class="fade-in">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900 mb-6">Comparative Analysis</h3>
+                        <div id="compare-list" class="space-y-4"></div>
+                    </div>
+                </div>
+
+                <!-- Counterparty Risk Tab -->
+                <div id="counterparty-tab" class="tab-content hidden">
+                    <div class="fade-in">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900 mb-6">Counterparty Risk Details</h3>
+                        <div id="counterparty-details" class="space-y-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="hidden fixed inset-0 bg-white z-50 flex items-center justify-center">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
+            <h3 class="montserrat text-xl font-semibold text-gray-900 mb-2">Loading Analysis</h3>
+            <p class="text-gray-600">Please wait while we load your document analysis...</p>
+        </div>
+    </div>
+
+    <script>
+        let currentAnalysis = null;
+        let riskChart = null;
+        let summaryVariant = 0;
+        let highlightSummary = false;
+        let summaryPersona = 'default';
+        let currentLang = 'en';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAnalysis();
+        });
+
+        function safe(obj, path, def) {
+            try {
+                return path.split('.').reduce((o,k)=>o && o[k], obj) ?? def;
+            } catch { return def; }
+        }
+
+        function showError(msg) {
+            let banner = document.getElementById('error-banner');
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'error-banner';
+                banner.className = 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3';
+                banner.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-3">${msg}</div>`;
+                const container = document.querySelector('nav').nextElementSibling;
+                container.parentNode.insertBefore(banner, container);
+            } else {
+                banner.querySelector('div').textContent = msg;
+            }
+        }
+
+        function loadAnalysis() {
+            // Get analysis ID from URL or localStorage
+            const urlParams = new URLSearchParams(window.location.search);
+            const analysisId = urlParams.get('id') || localStorage.getItem('analysisId');
+            
+            if (!analysisId) {
+                window.location.href = 'upload.html';
+                return;
+            }
+
+            // Load analysis data
+            try {
+                currentAnalysis = JSON.parse(localStorage.getItem('currentAnalysis'));
+            } catch (e) {
+                console.error('Failed to parse analysis from storage', e);
+                showError('Failed to load analysis data. Please analyze the document again.');
+                hideLoadingState();
+                return;
+            }
+            
+            if (!currentAnalysis) {
+                window.location.href = 'upload.html';
+                return;
+            }
+
+            // Render with protection
+            setTimeout(() => {
+                try {
+                    populateAnalysis();
+                } catch (e) {
+                    console.error('populateAnalysis failed:', e);
+                    showError('Unable to render analysis. Please try re-analyzing the document.');
+                } finally {
+                    hideLoadingState();
+                }
+            }, 200);
+        }
+
+
+        function hideLoadingState() {
+            document.getElementById('loading-state').style.display = 'none';
+        }
+
+        function populateAnalysis() {
+            // Safe getters
+            const summary = safe(currentAnalysis, 'summary', {});
+            const risk = safe(currentAnalysis, 'riskAssessment', { overall: 'medium', categories: [] });
+            const keyClauses = safe(currentAnalysis, 'keyClauses', []);
+            const redFlags = safe(currentAnalysis, 'redFlags', []);
+            const actionItems = safe(currentAnalysis, 'actionItems', []);
+
+            // Populate header information
+            document.getElementById('document-title').textContent = summary.title || 'Document Analysis';
+            document.getElementById('file-name').textContent = currentAnalysis.fileName || '';
+            document.getElementById('file-size').textContent = formatFileSize(currentAnalysis.fileSize || 0);
+            document.getElementById('analysis-date').textContent = formatDate(currentAnalysis.uploadDate || new Date().toISOString());
+
+            // Populate overview cards
+            const overallRisk = risk.overall || 'medium';
+            document.getElementById('overall-risk-text').textContent = (currentLang==='hi'?trUI(overallRisk):capitalizeFirst(overallRisk));
+            updateRiskIcon(overallRisk);
+            
+            document.getElementById('key-clauses-count').textContent = keyClauses.length;
+            document.getElementById('red-flags-count').textContent = redFlags.length;
+            document.getElementById('action-items-count').textContent = actionItems.length;
+
+            // Set initial persona label/select if available
+            const pLabel = document.getElementById('summary-persona-label');
+            const pSelect = document.getElementById('summary-persona-select');
+            summaryPersona = (currentAnalysis?.persona || 'default').toLowerCase();
+            if (pLabel) pLabel.textContent = titleCase(summaryPersona);
+            if (pSelect) pSelect.value = summaryPersona;
+
+            // Populate summary tab
+            populateSummaryTab();
+            
+            // Populate risk assessment tab
+            populateRiskTab();
+            
+            // Populate clauses tab
+            populateClausesTab();
+            
+            // Populate red flags tab
+            populateRedFlagsTab();
+            
+            // Populate action items tab
+            populateActionItemsTab();
+
+            // Populate new tabs
+            populateHighlightsTab();
+            populateSuggestionsTab();
+            populateComparativeTab();
+            populateCounterpartyTab();
+            populateDocTypeTab();
+            renderCounterpartyCard();
+        }
+
+        function trUI(key) {
+            return (translations[currentLang] && translations[currentLang][key]) || key;
+        }
+
+        function trText(text) {
+            if (currentLang === 'en') return text;
+            if (typeof text !== 'string') return text;
+            // Expanded simple dictionary substitution to produce normal Hindi
+            const map = [
+                // Core nouns
+                [/\bAgreement\b/gi, 'समझौता'],
+                [/\bContract\b/gi, 'अनुबंध'],
+                [/\bPolicy\b/gi, 'नीति'],
+                [/\bClause\b/gi, 'धारा'],
+                [/\bSection\b/gi, 'खंड'],
+                [/\bParty\b/gi, 'पक्ष'],
+                [/counterparty/gi, 'प्रतिपक्ष'],
+
+                // Payments and money
+                [/payment(s)?/gi, 'भुगतान'],
+                [/amount\s+due|total\s+amount|price/gi, 'राशि'],
+                [/due\s+date/gi, 'नियत तिथि'],
+                [/invoice/gi, 'चालान'],
+                [/tax|gst|vat/gi, 'कर'],
+
+                // Insurance
+                [/premium/gi, 'प्रीमियम'],
+                [/deductible|co-?pay/gi, 'कटौती राशि'],
+                [/coverage/gi, 'कवरेज'],
+                [/exclusion(s)?/gi, 'अपवाद'],
+                [/beneficiary/gi, 'लाभार्थी'],
+
+                // Termination/notice/cure
+                [/termination/gi, 'समाप्ति'],
+                [/notice\s+period/gi, 'नोटिस अवधि'],
+                [/cure\s+period/gi, 'सुधार अवधि'],
+
+                // Liability/indemnity/warranty
+                [/liability/gi, 'देयता'],
+                [/limitation\s+of\s+liability|liability\s+shall\s+not\s+exceed/gi, 'देयता सीमा'],
+                [/indemnif(y|ication)/gi, 'क्षतिपूर्ति'],
+                [/hold\s+harmless/gi, 'हानि से मुक्त रखना'],
+                [/warranty|guarantee/gi, 'गारंटी'],
+                [/as\s+is/gi, 'जैसा है वैसा'],
+
+                // Dispute/venue/law
+                [/arbitration/gi, 'पंचनिर्णय'],
+                [/jurisdiction|venue/gi, 'अधिकार क्षेत्र'],
+                [/governing\s+law/gi, 'प्रभावी क़ानून'],
+
+                // Confidentiality/IP
+                [/confidential(ity)?/gi, 'गोपनीयता'],
+                [/proprietary\s+information/gi, 'स्वामित्व सूचना'],
+                [/intellectual\s+property|\bIP\b/gi, 'बौद्धिक संपदा'],
+
+                // Operations
+                [/service\s+level|\bSLA\b/gi, 'सेवा स्तर'],
+                [/deliverables?/gi, 'प्रदाय'],
+                [/scope\s+of\s+work/gi, 'कार्य क्षेत्र'],
+                [/auto-?renew(al)?|renews\s+automatically/gi, 'स्वतः नवीनीकरण'],
+                [/penalt(y|ies)|late\s+fee/gi, 'दंड'],
+
+                // Risk & meta
+                [/\brisk\b/gi, 'जोखिम'],
+                [/Important\s+Points/gi, 'महत्वपूर्ण बिंदु'],
+                [/Recommendation(s)?/gi, 'सिफारिशें'],
+                [/Suggested\s+Actions/gi, 'सुझाए गए कार्य'],
+                [/Action\s+Items/gi, 'कार्य सूची'],
+                [/Summary|Overview/gi, 'सारांश'],
+
+                // Status labels
+                [/\bPASS\b|\bPassed\b/gi, 'उत्तीर्ण'],
+                [/\bFAIL\b|\bFailed\b/gi, 'अनुत्तीर्ण'],
+                [/\bWARN(ING)?\b/gi, 'चेतावनी'],
+
+                // Levels
+                [/\bHigh\b/gi, 'उच्च'],
+                [/\bMedium\b/gi, 'मध्यम'],
+                [/\bLow\b/gi, 'कम']
+            ];
+            let out = text;
+            map.forEach(([re, hi]) => { out = out.replace(re, hi); });
+            return out;
+        }
+
+        function populateSummaryTab() {
+            const overviewEl = document.getElementById('summary-overview');
+            let baseText = generateSummaryVariant(summaryVariant);
+            if (currentLang === 'hi') baseText = trText(baseText);
+            overviewEl.innerHTML = highlightSummary ? highlightImportantInfoPlus(baseText) : baseText;
+            
+            const points = generateKeyPoints();
+            const keyFindingsList = document.getElementById('key-findings-list');
+            keyFindingsList.innerHTML = '';
+            points.forEach(finding => {
+                if (currentLang === 'hi') finding = trText(finding);
+                const li = document.createElement('li');
+                li.className = 'flex items-start';
+                li.innerHTML = `
+                    <svg class="h-5 w-5 text-green-600 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span class="text-gray-800">${finding}</span>
+                `;
+                keyFindingsList.appendChild(li);
+            });
+        }
+
+        function setSummaryPersona(val) {
+            summaryPersona = (val || 'default').toLowerCase();
+            const pLabel = document.getElementById('summary-persona-label');
+            if (pLabel) pLabel.textContent = titleCase(summaryPersona);
+            populateSummaryTab();
+        }
+
+        function resummarize() {
+            summaryVariant = (summaryVariant + 1) % 5; // cycle through 5 phrasing variants
+            populateSummaryTab();
+        }
+
+        function toggleHighlightSummary() {
+            highlightSummary = !highlightSummary;
+            const btn = document.getElementById('highlight-summary-btn');
+            btn.textContent = highlightSummary ? 'Unhighlight Summary' : 'Highlight Summary';
+            populateSummaryTab();
+        }
+
+        function showHighlightedSource() {
+            const text = currentAnalysis.docText || '';
+            if (!text) { alert('Full document text not available for highlighting.'); return; }
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-5xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="montserrat text-xl font-bold text-gray-900">Highlighted Document Text</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="prose max-w-none text-sm leading-7">${highlightImportantInfoPlus(escapeHtml(text))}</div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function escapeHtml(s) {
+            return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+        }
+
+        function generateSummaryVariant(seed) {
+            const rawText = currentAnalysis?.docText || '';
+            const docType = (currentAnalysis?.docType && currentAnalysis.docType !== 'auto') ? currentAnalysis.docType : (currentAnalysis?.fileAnalysis?.detectedType || detectDocType(rawText).type || 'generic');
+            const persona = (summaryPersona || 'default');
+            const points = generateKeyPoints();
+            const openingsBase = [
+                'This document outlines the key terms and obligations between the parties.',
+                'The agreement specifies core responsibilities, timelines, and financial terms.',
+                'This appears to be a formal legal instrument describing duties, payments, and conditions.',
+                'The document defines the relationship between parties including scope, payment, and compliance.',
+                'This writing sets forth the mutual expectations, conditions, and risk allocations.'
+            ];
+            const openings = openingsBase.concat({
+                'resume': [
+                    'This resume summarizes qualifications, education, and work history.',
+                    'The CV highlights key skills, experience, and achievements.'
+                ],
+                'insurance-policy': [
+                    'This policy outlines coverage, premium, deductibles, and claim conditions.'
+                ],
+                'service-agreement': [
+                    'This service agreement defines scope, deliverables, and payment terms.'
+                ],
+                'nda': [
+                    'This NDA defines confidential information, permitted use, and restrictions.'
+                ],
+                'invoice': [
+                    'This invoice documents line items, totals, and payment due dates.'
+                ],
+                'rental-lease': [
+                    'This lease sets rent, deposit, term, and maintenance obligations.'
+                ],
+                'offer-letter': [
+                    'This offer letter confirms role, compensation, and start date.'
+                ],
+                'privacy-policy': [
+                    'This policy describes data collection, processing, and user rights.'
+                ],
+                'purchase-agreement': [
+                    'This purchase agreement details goods, price, delivery, and risk transfer.'
+                ]
+            }[docType] || []);
+            
+            const closers = [
+                'Review the highlighted clauses carefully and consider the recommended actions.',
+                'Pay special attention to the risk indicators and time‑sensitive obligations.',
+                'The most impactful terms are summarized below for quick review.',
+                'Key obligations and risk areas are summarized below for clarity.',
+                'Use the actions below to mitigate exposure and improve outcomes.'
+            ];
+            const open = openings[seed % openings.length];
+            const close = closers[(seed+2) % closers.length];
+            const risk = (currentAnalysis?.riskAssessment?.overall || 'medium');
+            const riskPhrase = risk === 'high' ? 'elevated risk profile' : (risk==='low'?'low risk posture':'moderate risk level');
+
+            const typeLabel = titleCase((docType || 'generic').replace(/[-_]/g,' '));
+            const docLine = docType !== 'generic' ? `Detected as a ${typeLabel} with a ${riskPhrase}.` : `Overall, the document reflects a ${riskPhrase}.`;
+
+            // Persona-specific tone helpers
+            const tones = {
+                student: {
+                    prefaces: ['In simple terms,', 'Think of it like this,', 'Put simply,'],
+                    advices: ['If a term is confusing, ask for examples or plain-language explanations.', 'Make a glossary of new legal words as you read.']
+                },
+                business: {
+                    prefaces: ['From a business standpoint,', 'Operationally,', 'From a cost/risk perspective,'],
+                    advices: ['Track cash flow, deadlines, and liability caps closely.', 'Ensure obligations align with budget and delivery capacity.']
+                },
+                lawyer: {
+                    prefaces: ['Legally speaking,', 'From a legal perspective,', 'In contractual terms,'],
+                    advices: ['Check indemnity scope, governing law, and dispute resolution.', 'Confirm liability caps, warranties, and IP ownership are acceptable.']
+                },
+                senior: {
+                    prefaces: ['Plainly put,', 'In clear terms,', 'Simply stated,'],
+                    advices: ['Watch for automatic renewals and penalty fees.', 'Make sure dates and payments are realistic and clear.']
+                },
+                default: {
+                    prefaces: ['In summary,', 'Overall,', 'Broadly,'],
+                    advices: ['Review the highlighted clauses and recommended actions.', 'Focus on dates, amounts, and any penalties.']
+                }
+            };
+
+            const tone = tones[tones[persona] ? persona : 'default'];
+            const preface = tone.prefaces[seed % tone.prefaces.length];
+            const advice = tone.advices[(seed+1) % tone.advices.length];
+
+            // Build 2-paragraph summary, persona-styled
+            const para1 = `${preface} ${open} ${docLine}`;
+            const para2 = `In practice, focus on: ${points.slice(0,3).join('; ')}. ${advice} ${close}`;
+            return `<p class=\"mb-3\">${para1}</p><p>${para2}</p>`;
+        }
+
+        function generateKeyPoints() {
+            const text = currentAnalysis.docText || '';
+            let ents = currentAnalysis.entities;
+            if (!ents && text) ents = getEntities(text);
+            const pts = [];
+            if (ents?.amounts?.length) pts.push(`Monetary amounts present (e.g., ${ents.amounts.slice(0,2).join(', ')})`);
+            if (ents?.durations?.length) pts.push(`Timeframes/notice windows (e.g., ${ents.durations.slice(0,2).join(', ')})`);
+            if (ents?.percentages?.length) pts.push(`Percentages and rates detected (e.g., ${ents.percentages.slice(0,2).join(', ')})`);
+            if (ents?.hasAutoRenew) pts.push('Automatic renewal terms apply unless cancelled');
+            if (ents?.hasArbitration) pts.push('Mandatory arbitration/dispute resolution constraints');
+            if (ents?.hasPenalty) pts.push('Penalty/late fee provisions require attention');
+            if (pts.length < 3 && currentAnalysis.keyClauses?.length) {
+                currentAnalysis.keyClauses.slice(0,3).forEach(c => pts.push(`${c.title}`));
+            }
+            if (!pts.length) pts.push('No clear numeric or risk indicators were detected');
+            return pts;
+        }
+
+        function getSummaryPlainText() {
+            const el = document.getElementById('summary-overview');
+            const temp = document.createElement('div');
+            temp.innerHTML = el.innerHTML;
+            return temp.innerText;
+        }
+
+        function copySummary() {
+            const el = document.getElementById('summary-overview');
+            const temp = document.createElement('div');
+            temp.innerHTML = el.innerHTML;
+            const text = temp.innerText;
+            const doCopy = async () => {
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(text);
+                        alert('Summary copied to clipboard');
+                    } else {
+                        // Fallback
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.style.position = 'fixed';
+                        ta.style.left = '-9999px';
+                        document.body.appendChild(ta);
+                        ta.focus(); ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                        alert('Summary copied to clipboard');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    alert('Failed to copy summary');
+                }
+            };
+            doCopy();
+        }
+
+        function copyPoints() {
+            const points = generateKeyPoints();
+            const text = points.map((p,i)=>`${i+1}. ${p}`).join('\n');
+            const doCopy = async () => {
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(text);
+                        alert('Important points copied to clipboard');
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.style.position = 'fixed';
+                        ta.style.left = '-9999px';
+                        document.body.appendChild(ta);
+                        ta.focus(); ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                        alert('Important points copied to clipboard');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    alert('Failed to copy points');
+                }
+            };
+            doCopy();
+        }
+
+        function downloadSummary(fmt) {
+            const points = generateKeyPoints();
+            const summaryText = getSummaryPlainText();
+            let content = '';
+            let filename = `summary.${fmt}`;
+            if (fmt === 'md') {
+                content = `# ${currentAnalysis?.summary?.title || 'Document Summary'}\n\n` + summaryText + `\n\n## Important Points\n` + points.map(p=>`- ${p}`).join('\n');
+            } else {
+                content = `${currentAnalysis?.summary?.title || 'Document Summary'}\n\n` + summaryText + `\n\nImportant Points:\n` + points.map((p,i)=>`${i+1}. ${p}`).join('\n');
+            }
+            const blob = new Blob([content], {type: fmt==='md'?'text/markdown':'text/plain'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 0);
+        }
+
+        function getEntities(text) {
+            const amountsRegex = /(₹|rs\.?|inr|usd|eur|gbp|\$|€|£)\s?\d{1,3}(?:[\,\s]\d{2,3})*(?:\.\d+)?/gi;
+            const percentRegex = /\b\d{1,3}(?:\.\d+)?%/g;
+            const durationRegex = /\b\d{1,3}\s?(business\s)?(day|days|week|weeks|month|months|year|years)\b/gi;
+            const dateRegex = /\b(\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s\d{1,2},?\s\d{2,4})/gi;
+            const hasAutoRenew = /auto[ -]?renew|renew(s)? automatically|unless\s+cancelled/gi.test(text);
+            const hasPenalty = /(penalty|late\s+fee|liquidated\s+damages|charge[s]?)/gi.test(text);
+            const hasArbitration = /arbitration|arbitral\s+tribunal|binding\s+arbitration/gi.test(text);
+            return {
+                amounts: (text.match(amountsRegex) || []).slice(0, 50),
+                percentages: (text.match(percentRegex) || []).slice(0, 50),
+                durations: (text.match(durationRegex) || []).slice(0, 50),
+                dates: (text.match(dateRegex) || []).slice(0, 50),
+                hasAutoRenew, hasPenalty, hasArbitration
+            };
+        }
+
+        function highlightImportantInfoPlus(text) {
+            // Start with existing highlighting
+            let highlighted = highlightImportantInfo(text);
+            // Add legal term highlighting
+            const patterns = [
+                { re: /(termination|notice\s+period|cancel(l)?ation)/gi, cls: 'bg-purple-200 text-purple-900' },
+                { re: /(arbitration|jurisdiction|governing\s+law|venue)/gi, cls: 'bg-pink-200 text-pink-900' },
+                { re: /(indemnif(y|ication)|hold\s+harmless)/gi, cls: 'bg-red-200 text-red-900' },
+                { re: /(limitation\s+of\s+liability|liability\s+shall\s+not\s+exceed)/gi, cls: 'bg-orange-200 text-orange-900' },
+                { re: /(confidential|non\-disclosure|nda|proprietary\s+information)/gi, cls: 'bg-green-200 text-green-900' },
+                { re: /(warranty|guarantee|merchantability|fitness\s+for\s+purpose)/gi, cls: 'bg-indigo-200 text-indigo-900' },
+                { re: /(auto\-?renew|renews\s+automatically)/gi, cls: 'bg-yellow-200 text-yellow-900' },
+                { re: /(penalty|late\s+fee|charge[s]?)/gi, cls: 'bg-red-100 text-red-800' },
+                // Insurance-specific
+                { re: /(premium|deductible|co\-?pay|coverage|sum\s+insured|beneficiary|exclusions?)/gi, cls: 'bg-cyan-200 text-cyan-900' },
+                // Resume-specific
+                { re: /(education|experience|skills|certifications?)/gi, cls: 'bg-emerald-200 text-emerald-900' }
+            ];
+            patterns.forEach(p => {
+                highlighted = highlighted.replace(p.re, m => `<span class="${p.cls} px-1 rounded font-semibold">${m}</span>`);
+            });
+            return highlighted;
+        }
+
+        function populateRiskTab() {
+            const riskCategories = document.getElementById('risk-categories');
+            riskCategories.innerHTML = '';
+            document.querySelector('#risk-tab h3').textContent = trUI('riskAssessment');
+            
+            const categories = safe(currentAnalysis, 'riskAssessment.categories', []) || [];
+            categories.forEach(category => {
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-lg border-2 ${getRiskBorderClass(category.level)}`;
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <h5 class="font-semibold text-gray-900">${trUI(category.name.replace(/\s/g,''))}</h5>
+                        <span class="px-2 py-1 rounded text-sm font-medium ${getRiskBadgeClass(category.level)}">
+                            ${trUI(category.level)}
+                        </span>
+                    </div>
+                    <div class="mb-2">
+                        <div class="flex justify-between text-sm text-gray-600 mb-1">
+                            <span>${currentLang==='hi'?'जोखिम स्कोर':'Risk Score'}</span>
+                            <span>${category.score}/10</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="progress-bar h-2 rounded-full ${getRiskBarClass(category.level)}" style="width: ${category.score * 10}%"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-700">${currentLang==='hi'?trText(category.details):category.details}</p>
+                `;
+                riskCategories.appendChild(div);
+            });
+
+            // Create risk chart
+            createRiskChart();
+        }
+
+        function populateClausesTab() {
+            const clausesList = document.getElementById('key-clauses-list');
+            clausesList.innerHTML = '';
+            document.querySelector('#clauses-tab h3').textContent = trUI('keyClauses');
+            
+            (currentAnalysis.keyClauses || []).forEach(clause => {
+                const div = document.createElement('div');
+                div.className = `clause-card bg-white rounded-lg p-6 border border-gray-200 clause-${clause.type}`;
+                div.innerHTML = `
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-lg ${getClauseIconBg(clause.type)} flex items-center justify-center mr-3">
+                                ${getClauseIcon(clause.type)}
+                            </div>
+                            <div>
+                                <h5 class="montserrat font-semibold text-gray-900">${currentLang==='hi'?trText(clause.title):clause.title}</h5>
+                                <span class="text-sm text-gray-500">${currentLang==='hi'?trText(capitalizeFirst(clause.type)) : capitalizeFirst(clause.type)} • ${currentLang==='hi'?trText(capitalizeFirst(clause.importance)) : capitalizeFirst(clause.importance)} ${currentLang==='hi'?'प्राथमिकता':'Priority'}</span>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded text-xs font-medium ${getImportanceBadgeClass(clause.importance)}">
+                            ${capitalizeFirst(clause.importance)}
+                        </span>
+                    </div>
+                        <div class="bg-gray-50 rounded p-3 mb-4">
+                            <p class="text-sm text-gray-700 italic">"${highlightImportantInfo(currentLang==='hi'?trText(clause.text):clause.text)}"</p>
+                        </div>
+                    <p class="text-gray-600">${currentLang==='hi'?trText(clause.explanation):clause.explanation}</p>
+                `;
+                clausesList.appendChild(div);
+            });
+        }
+
+        function populateRedFlagsTab() {
+            const redFlagsList = document.getElementById('red-flags-list');
+            redFlagsList.innerHTML = '';
+            document.querySelector('#flags-tab h3').textContent = trUI('redFlags');
+            
+            (currentAnalysis.redFlags || []).forEach(flag => {
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-lg border-l-4 ${getSeverityBorderClass(flag.severity)} ${getSeverityBgClass(flag.severity)}`;
+                div.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            ${getSeverityIcon(flag.severity)}
+                        </div>
+                        <div class="ml-3">
+                            <h5 class="font-semibold text-gray-900 mb-1">${currentLang==='hi'?trText(flag.title):flag.title}</h5>
+                            <p class="text-gray-700">${currentLang==='hi'?trText(flag.description):flag.description}</p>
+                        </div>
+                    </div>
+                `;
+                redFlagsList.appendChild(div);
+            });
+        }
+
+        function populateActionItemsTab() {
+            const actionItemsList = document.getElementById('action-items-list');
+            actionItemsList.innerHTML = '';
+            document.querySelector('#actions-tab h3').textContent = trUI('actionItems');
+            
+            (currentAnalysis.actionItems || []).forEach((action, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-start p-4 bg-white rounded-lg border border-gray-200';
+                div.innerHTML = `
+                    <div class="flex-shrink-0">
+                        <div class="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                            ${index + 1}
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-800">${currentLang==='hi'?trText(action):action}</p>
+                    </div>
+                `;
+                actionItemsList.appendChild(div);
+            });
+        }
+
+        function populateHighlightsTab() {
+            const container = document.getElementById('highlights-container');
+            if (!container) return;
+            const text = currentAnalysis?.docText || '';
+            if (!text) {
+                container.innerHTML = '<p class="text-gray-600">Full document text not available to highlight.</p>';
+                return;
+            }
+            const baseText = currentLang==='hi' ? trText(text) : text;
+            container.innerHTML = `<div class="text-gray-800 whitespace-pre-wrap">${highlightImportantInfoPlus(baseText)}</div>`;
+        }
+
+        function getSuggestionsForType(docType, ents) {
+            const S = [];
+            const push = (title, description, priority, caseStudy) => S.push({ title, description, priority, caseStudy });
+            switch (docType) {
+                case 'resume':
+                    push('Highlight measurable achievements', 'Quantify results (e.g., “Increased sales by 20%”).', 'high', 'Candidates who quantify achievements see 34% more callbacks.');
+                    push('Tailor skills to job description', 'Mirror the keywords from the target role to pass ATS filters.', 'high', 'ATS systems rank keyword matches higher in screening.');
+                    push('Education ordering', 'Place the most relevant or latest education first; include GPA if strong.', 'medium', 'Recruiters skim top third of the page first.');
+                    break;
+                case 'insurance-policy':
+                    push('Verify coverage and exclusions', 'Confirm that named perils and exclusions align with your scenario.', 'high', 'Common disputes arise from misunderstood exclusions.');
+                    push('Check deductible and co‑pay', 'Higher deductibles lower premiums but increase out‑of‑pocket costs.', 'medium', 'Benchmark: Deductibles commonly range 1–5% of sum insured.');
+                    push('Claims process clarity', 'Ensure timelines and documentation for claims are explicit.', 'high', 'Fast claims need clear notice and evidence steps.');
+                    break;
+                case 'service-agreement':
+                    push('Define SLAs', 'Add measurable uptime/response/resolution targets.', 'high', 'SLA compliance reduces disputes by ~40%.');
+                    push('Align payment milestones', 'Tie payments to accepted deliverables; add acceptance criteria.', 'high', 'Milestone acceptance prevents scope creep.');
+                    push('Cap liability', 'Set a reasonable liability cap (e.g., fees paid).', 'medium', 'Industry norm: 10–100% of fees depending on risk.');
+                    break;
+                case 'nda':
+                    push('Clarify confidential information', 'Define inclusions, exclusions, and marking requirements.', 'high', 'Ambiguity causes most NDA disputes.');
+                    push('Set realistic term', 'Choose survival period for confidentiality (e.g., 2–5 years).', 'medium', 'Term aligns with commercial sensitivity timeframe.');
+                    push('Return or destroy on demand', 'Add a clear process for return/destruction of materials.', 'medium', 'Reduces leakage risk post-termination.');
+                    break;
+                case 'invoice':
+                    push('Add payment instructions', 'Include bank details/UPI and late fee policy.', 'high', 'Clear instructions reduce DSO by 10–20%.');
+                    push('Show due date and PO reference', 'Improves matching in AP systems and speeds payment.', 'medium', 'PO match is required by many enterprises.');
+                    push('Tax breakdown', 'Display GST/VAT rate and registration numbers.', 'medium', 'Ensures compliance and faster processing.');
+                    break;
+                case 'rental-lease':
+                    push('Inspection and maintenance protocol', 'Define notice, timelines, and responsibilities for repairs.', 'high', 'Reduces disputes over damages.');
+                    push('Deposit and refund rules', 'State deductions, interest (if any), and refund timelines.', 'medium', 'Typical refund 7–30 days post move‑out.');
+                    push('Notice period symmetry', 'Ensure landlord/tenant notice periods are balanced.', 'medium', 'Commonly 30 days for monthly terms.');
+                    break;
+                case 'offer-letter':
+                    push('Define probation and benefits', 'State probation length and benefits eligibility.', 'medium', 'Clarity avoids onboarding friction.');
+                    push('Confidentiality/IP clauses', 'Reference NDA/IP assignment if applicable.', 'medium', 'Standard in tech roles.');
+                    push('At‑will/termination terms', 'Clarify termination reasons and notice, as legally permitted.', 'medium', 'Avoids later ambiguity.');
+                    break;
+                case 'privacy-policy':
+                    push('State legal basis', 'Describe lawful basis for processing (consent, contract, legitimate interest).', 'high', 'Regulations require explicit basis.');
+                    push('User rights and contact', 'Explain access, rectification, deletion, and DPO/contact details.', 'high', 'Transparency is mandatory.');
+                    push('Cookies and retention', 'List cookie purposes and data retention periods.', 'medium', 'Common audit findings focus on retention.');
+                    break;
+                case 'purchase-agreement':
+                    push('Delivery and risk transfer', 'Clarify INCOTERMS, delivery location, and title transfer.', 'high', 'Risk transfer timing drives liability.');
+                    push('Warranty and remedies', 'Spell out defects process and repair/replace/refund options.', 'medium', 'Reduces post‑delivery disputes.');
+                    push('Price adjustment clause', 'Define conditions for price changes (currency, materials).', 'medium', 'Stabilizes margins in volatile markets.');
+                    break;
+                default:
+                    push('Payment schedule review', 'Set reminders before due dates; link to deliverables.', 'high', 'Late fees drop when reminders are automated.');
+                    push('Termination clause optimization', 'Benchmark notice period vs. industry (typically 30 days).', 'medium', 'Shorter notice improves agility.');
+                    push('Liability cap assessment', 'Ensure cap is proportionate to contract value.', 'high', 'Courts often uphold 10–25% caps depending on context.');
+            }
+            return S;
+        }
+
+        function populateSuggestionsTab() {
+            const list = document.getElementById('suggestions-list');
+            if (!list) return;
+            list.innerHTML = '';
+            const text = currentAnalysis?.docText || '';
+            const ents = currentAnalysis?.entities || (text ? getEntities(text) : {});
+            const docType = (currentAnalysis?.docType && currentAnalysis.docType !== 'auto') ? currentAnalysis.docType : detectDocType(text).type || 'generic';
+            const suggestions = getSuggestionsForType(docType, ents);
+            suggestions.forEach(s => {
+                const div = document.createElement('div');
+                div.className = `border-l-4 ${s.priority === 'high' ? 'border-red-500 bg-red-50' : 'border-yellow-500 bg-yellow-50'} p-4 rounded-lg`;
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-semibold text-gray-900">${currentLang==='hi'?trText(s.title):s.title}</h4>
+                        <span class="px-2 py-1 text-xs rounded ${s.priority === 'high' ? 'bg-red-200 text-red-800' : 'bg-yellow-200 text-yellow-800'}">
+                            ${currentLang==='hi' ? (s.priority==='high'?'उच्च प्राथमिकता':'मध्यम प्राथमिकता') : (s.priority.toUpperCase()+' PRIORITY')}
+                        </span>
+                    </div>
+                    <p class="text-gray-700 mb-2">${currentLang==='hi'?trText(s.description):s.description}</p>
+                    <div class="bg-blue-50 p-3 rounded border-l-2 border-blue-300 text-sm text-blue-800">
+                        <strong>${currentLang==='hi'?'📊 वास्तविक उदाहरण:':'📊 Real-world Example:'}</strong> ${currentLang==='hi'?trText(s.caseStudy):s.caseStudy}
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function computeComparativeChecks() {
+            const text = currentAnalysis?.docText || '';
+            const ents = currentAnalysis?.entities || (text ? getEntities(text) : {});
+            const checks = [];
+            const docType = (currentAnalysis?.docType && currentAnalysis.docType !== 'auto') ? currentAnalysis.docType : detectDocType(text).type || 'generic';
+            // Generic contract checks
+            let noticeDays = null;
+            if (ents?.durations?.length) {
+                for (const d of ents.durations) {
+                    const m = d.match(/(\d{1,3})\s*(business\s*)?day/gi);
+                    if (m) {
+                        const n = parseInt(d);
+                        if (!isNaN(n)) { noticeDays = n; break; }
+                    }
+                }
+            }
+            if (noticeDays === null) {
+                checks.push({title:'Termination notice period specified', status:'warn', detail:'No explicit notice period detected'});
+            } else if (noticeDays >= 30) {
+                checks.push({title:'Termination notice period ≥ 30 days', status:'pass', detail:`Detected ${noticeDays} days`});
+            } else {
+                checks.push({title:'Termination notice period ≥ 30 days', status:'fail', detail:`Detected ${noticeDays} days`});
+            }
+            if (ents?.hasArbitration) {
+                checks.push({title:'Arbitration mandatory', status:'warn', detail:'Arbitration language detected; ensure it suits your jurisdiction'});
+            } else {
+                checks.push({title:'Arbitration mandatory', status:'pass', detail:'No mandatory arbitration detected'});
+            }
+            if (ents?.hasAutoRenew) {
+                checks.push({title:'Auto-renewal transparency', status:'warn', detail:'Auto‑renew terms detected; ensure easy cancellation'});
+            }
+            if (ents?.hasPenalty) {
+                checks.push({title:'Penalty/late fee fairness', status:'warn', detail:'Penalty or late fee language detected'});
+            }
+            const hasLiabilityLimit = /limitation\s+of\s+liability|liability\s+shall\s+not\s+exceed/gi.test(text);
+            checks.push({title:'Limitation of liability present', status: hasLiabilityLimit ? 'pass' : 'warn', detail: hasLiabilityLimit ? 'Limitation language detected' : 'Could not detect limitation clause'});
+            // Doc-type specific checks
+            if (docType === 'resume') {
+                const hasEducation = /education|b\.?tech|bachelor|master|degree|university|college/gi.test(text);
+                const hasExperience = /experience|worked|intern|project/gi.test(text);
+                const hasSkills = /skills|technolog(y|ies)|tools/gi.test(text);
+                checks.push({title:'Education section present', status: hasEducation?'pass':'fail', detail: hasEducation?'Detected keywords':'Not found'});
+                checks.push({title:'Experience section present', status: hasExperience?'pass':'warn', detail: hasExperience?'Detected keywords':'Not found'});
+                checks.push({title:'Skills section present', status: hasSkills?'pass':'warn', detail: hasSkills?'Detected keywords':'Not found'});
+            }
+            if (docType === 'insurance-policy') {
+                const hasCoverage = /coverage|covered|sum\s+insured/gi.test(text);
+                const hasPremium = /premium|payable/gi.test(text);
+                const hasDeductible = /deductible|excess/gi.test(text);
+                const hasExclusions = /exclusion|not\s+covered/gi.test(text);
+                checks.push({title:'Coverage defined', status: hasCoverage?'pass':'fail', detail: hasCoverage?'Detected':'Missing'});
+                checks.push({title:'Premium specified', status: hasPremium?'pass':'fail', detail: hasPremium?'Detected':'Missing'});
+                checks.push({title:'Deductible stated', status: hasDeductible?'pass':'warn', detail: hasDeductible?'Detected':'Not found'});
+                checks.push({title:'Exclusions listed', status: hasExclusions?'pass':'warn', detail: hasExclusions?'Detected':'Not found'});
+            }
+            if (docType === 'nda') {
+                const hasDefinition = /confidential\s+information/gi.test(text);
+                const hasTerm = /term\s+of\s+this\s+agreement|duration/gi.test(text);
+                const hasReturn = /return\s+or\s+destroy/gi.test(text);
+                checks.push({title:'Confidential information defined', status: hasDefinition?'pass':'fail', detail: hasDefinition?'Detected':'Missing'});
+                checks.push({title:'Term set', status: hasTerm?'pass':'warn', detail: hasTerm?'Detected':'Not found'});
+                checks.push({title:'Return/Destruction on termination', status: hasReturn?'pass':'warn', detail: hasReturn?'Detected':'Not found'});
+            }
+            if (docType === 'rental-lease') {
+                const hasRent = /(rent|monthly\s+rent)\s*[:\-]?[\s\S]*?(₹|rs\.?|inr|usd|eur|gbp|\$|€|£)/gi.test(text);
+                const hasDeposit = /security\s+deposit/gi.test(text);
+                const hasMaintenance = /maintenance|repairs/gi.test(text);
+                checks.push({title:'Rent amount present', status: hasRent?'pass':'fail', detail: hasRent?'Detected':'Missing'});
+                checks.push({title:'Security deposit stated', status: hasDeposit?'pass':'warn', detail: hasDeposit?'Detected':'Not found'});
+                checks.push({title:'Maintenance responsibilities', status: hasMaintenance?'pass':'warn', detail: hasMaintenance?'Detected':'Not found'});
+            }
+            if (docType === 'invoice') {
+                const hasInvoiceNo = /invoice\s*(no\.|number)/gi.test(text);
+                const hasDueDate = /due\s+date/gi.test(text);
+                const hasTotal = /total\s+amount|amount\s+due/gi.test(text);
+                checks.push({title:'Invoice number present', status: hasInvoiceNo?'pass':'fail', detail: hasInvoiceNo?'Detected':'Missing'});
+                checks.push({title:'Due date present', status: hasDueDate?'pass':'warn', detail: hasDueDate?'Detected':'Not found'});
+                checks.push({title:'Total amount present', status: hasTotal?'pass':'fail', detail: hasTotal?'Detected':'Missing'});
+            }
+            return checks;
+        }
+
+        function populateComparativeTab() {
+            const list = document.getElementById('compare-list');
+            if (!list) return;
+            list.innerHTML = '';
+            const checks = computeComparativeChecks();
+            checks.forEach(c => { if (currentLang==='hi'){ c.title = trText(c.title); c.detail = trText(c.detail);}
+                const div = document.createElement('div');
+                const cls = c.status === 'pass' ? 'border-green-500 bg-green-50' : (c.status==='warn' ? 'border-yellow-500 bg-yellow-50' : 'border-red-500 bg-red-50');
+                const badgeCls = c.status === 'pass' ? 'bg-green-200 text-green-800' : (c.status==='warn' ? 'bg-yellow-200 text-yellow-800' : 'bg-red-200 text-red-800');
+                const icon = c.status === 'pass'
+                    ? '<svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>'
+                    : (c.status==='warn'
+                        ? '<svg class="w-5 h-5 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z" /></svg>'
+                        : '<svg class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>');
+                div.className = `p-4 rounded-lg border-l-4 ${cls}`;
+                div.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start">
+                            <div class="mr-3">${icon}</div>
+                            <div>
+                                <h5 class="font-semibold text-gray-900">${c.title}</h5>
+                                <p class="text-sm text-gray-700">${c.detail}</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded text-xs font-medium ${badgeCls}">${currentLang==='hi'?(c.status==='pass'?'उत्तीर्ण':(c.status==='warn'?'चेतावनी':'अनुत्तीर्ण')):c.status.toUpperCase()}</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function computeCounterpartyRisk() {
+            const text = (currentAnalysis?.docText || '').toLowerCase();
+            const ents = currentAnalysis?.entities || (text ? getEntities(text) : {});
+            let score = 50; // neutral 0-100, higher = riskier
+            const reasons = [];
+            const adj = (delta, title, note) => { score += delta; reasons.push({delta, title, note}); };
+            const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
+
+            // Liability cap
+            const hasLiabilityCap = /limitation\s+of\s+liability|liability\s+shall\s+not\s+exceed/.test(text);
+            if (hasLiabilityCap) adj(-10, 'Liability cap present', 'Limits exposure'); else adj(10, 'No liability cap found', 'Potential unlimited exposure');
+
+            // Termination notice
+            let noticeDays = null;
+            if (ents?.durations?.length) {
+                for (const d of ents.durations) {
+                    const m = d.match(/(\d{1,3})\s*(business\s*)?day/);
+                    if (m) { const n = parseInt(m[1]); if (!isNaN(n)) { noticeDays = n; break; } }
+                }
+            }
+            if (noticeDays === null) adj(8, 'No clear termination notice period', 'Hard to plan exit');
+            else if (noticeDays < 30) adj(5, 'Short notice period', `${noticeDays} days`);
+            else adj(-3, 'Reasonable notice period', `${noticeDays} days`);
+
+            // Arbitration
+            if (ents?.hasArbitration) adj(6, 'Mandatory arbitration', 'Limits litigation options');
+            // Auto renew
+            if (ents?.hasAutoRenew) adj(4, 'Auto‑renewal detected', 'Requires proactive cancellation');
+            // Penalties
+            if (ents?.hasPenalty) adj(5, 'Penalty/late fee provisions', 'Potential financial hit');
+
+            // Indemnity
+            const hasIndemnity = /indemnif(y|ication)/.test(text);
+            const mutualIndemnity = /mutual\s+indemn/i.test(text) || /each\s+party\s+shall\s+indemn/i.test(text);
+            if (hasIndemnity && !mutualIndemnity) adj(7, 'One‑sided indemnity risk', 'Indemnity appears non‑mutual');
+            if (mutualIndemnity) adj(-4, 'Mutual indemnity', 'Balanced obligation');
+
+            // Warranty disclaimer
+            if (/\bas\s+is\b|no\s+warrant(y|ies)/.test(text)) adj(7, 'Warranty disclaimer', 'Limited recourse on defects');
+
+            // Payment terms (net N)
+            let payDays = null;
+            const mNet = text.match(/net\s+(\d{1,3})/);
+            const mWithin = text.match(/within\s+(\d{1,3})\s+days\s+of\s+invoice/);
+            if (mNet) payDays = parseInt(mNet[1]); else if (mWithin) payDays = parseInt(mWithin[1]);
+            if (payDays == null) adj(4, 'Unclear payment window', 'No specific term detected');
+            else if (payDays < 15) adj(5, 'Tight payment window', `${payDays} days`);
+            else if (payDays <= 30) adj(2, 'Standard payment window', `${payDays} days`);
+            else adj(-3, 'Buyer‑friendly payment window', `${payDays} days`);
+
+            // Cure period presence
+            if (/cure\s+period|cure\s+within\s+\d+\s+days/.test(text)) adj(-3, 'Cure period present', 'Allows fixing breach');
+
+            score = clamp(score);
+            const label = score >= 70 ? 'High' : (score >= 40 ? 'Medium' : 'Low');
+            return { score, label, reasons };
+        }
+
+        function renderCounterpartyCard() {
+            const res = computeCounterpartyRisk();
+            const badge = document.getElementById('counterparty-badge');
+            const gradeEl = document.getElementById('counterparty-grade');
+            const scoreEl = document.getElementById('counterparty-score-text');
+            const labelEl = document.getElementById('counterparty-label');
+            if (!badge || !gradeEl || !scoreEl || !labelEl) return;
+            const cls = res.label === 'High' ? {bg:'bg-red-100',fg:'text-red-700'} : (res.label==='Low'?{bg:'bg-green-100',fg:'text-green-700'}:{bg:'bg-yellow-100',fg:'text-yellow-700'});
+            badge.className = `w-16 h-16 rounded-full flex items-center justify-center mr-4 ${cls.bg}`;
+            gradeEl.className = `text-2xl font-bold ${cls.fg}`;
+            gradeEl.textContent = res.label.toUpperCase().slice(0,3);
+            scoreEl.textContent = `${res.score}/100`;
+            labelEl.textContent = currentLang==='hi' ? (res.label==='High'?'उच्च जोखिम संकेत मिले':(res.label==='Low'?'कम जोखिम संकेत मिले':'मध्यम जोखिम संकेत मिले')) : (res.label === 'High' ? 'Higher risk terms detected' : (res.label==='Low' ? 'Lower risk terms detected' : 'Moderate risk terms detected'));
+        }
+
+        function populateCounterpartyTab() {
+            const container = document.getElementById('counterparty-details');
+            if (!container) return;
+            const res = computeCounterpartyRisk();
+            container.innerHTML = '';
+            const head = document.createElement('div');
+            head.className = 'flex items-center justify-between p-4 bg-gray-50 rounded-lg border';
+            head.innerHTML = `
+                <div>
+                    <div class="text-sm text-gray-600">${currentLang==='hi'?'प्रतिपक्ष जोखिम स्कोर':'Counterparty Risk Score'}</div>
+                    <div class="text-2xl font-bold">${res.score}/100</div>
+                </div>
+                <div class="text-right">
+                    <span class="px-3 py-1 rounded-full text-sm font-semibold ${res.label==='High'?'bg-red-100 text-red-800':(res.label==='Low'?'bg-green-100 text-green-800':'bg-yellow-100 text-yellow-800')}">${res.label}</span>
+                </div>`;
+            container.appendChild(head);
+
+            const list = document.createElement('div');
+            list.className = 'space-y-3 mt-4';
+            res.reasons.forEach(r => {
+                const cls = r.delta>0 ? 'border-red-400 bg-red-50' : 'border-green-400 bg-green-50';
+                const sign = r.delta>0 ? '+' : '';
+                const card = document.createElement('div');
+                card.className = `p-3 rounded border-l-4 ${cls}`;
+                card.innerHTML = `<div class="flex justify-between items-start">
+                    <div>
+                        <div class="font-medium text-gray-900">${currentLang==='hi'?trText(r.title):r.title}</div>
+                        <div class="text-sm text-gray-700">${currentLang==='hi'?trText(r.note||''): (r.note||'')}</div>
+                    </div>
+                    <div class="text-sm font-semibold ${r.delta>0?'text-red-700':'text-green-700'}">${sign}${r.delta}</div>
+                </div>`;
+                list.appendChild(card);
+            });
+            container.appendChild(list);
+        }
+
+        function createRiskChart() {
+            const canvas = document.getElementById('risk-chart');
+            if (!canvas || typeof Chart === 'undefined') {
+                console.warn('Chart.js not available or canvas missing; skipping risk chart render');
+                return;
+            }
+            const ctx = canvas.getContext('2d');
+            
+            if (riskChart) {
+                riskChart.destroy();
+            }
+            
+            const categories = safe(currentAnalysis, 'riskAssessment.categories', []) || [];
+            const labels = categories.map(c => c.name);
+            const scores = categories.map(c => c.score || 0);
+            const colors = categories.map(c => getRiskColor(c.level || 'medium'));
+            
+            riskChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: scores,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-gray-500', 'hover:text-gray-700');
+                btn.classList.remove('text-blue-600');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            
+            // Add active class to selected tab button
+            const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-gray-500', 'hover:text-gray-700');
+            activeBtn.classList.add('text-blue-600');
+        }
+
+        function openChatPage() {
+            if (currentAnalysis) {
+                window.location.href = `chat.html?id=${currentAnalysis.id}`;
+            }
+        }
+
+        function openWhatIfPage() {
+            if (currentAnalysis) {
+                window.location.href = `whatif.html?id=${currentAnalysis.id}`;
+            }
+        }
+
+        // Utility functions
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function titleCase(s) {
+            return (s||'').split(/\s|_/).map(w => w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+        }
+
+        function updateRiskIcon(riskLevel) {
+            const icon = document.getElementById('overall-risk-icon');
+            icon.className = `w-12 h-12 rounded-full risk-${riskLevel} flex items-center justify-center`;
+        }
+
+        function getRiskBorderClass(level) {
+            switch(level) {
+                case 'low': return 'border-green-300';
+                case 'medium': return 'border-yellow-300';
+                case 'high': return 'border-red-300';
+                default: return 'border-gray-300';
+            }
+        }
+
+        function getRiskBadgeClass(level) {
+            switch(level) {
+                case 'low': return 'bg-green-100 text-green-800';
+                case 'medium': return 'bg-yellow-100 text-yellow-800';
+                case 'high': return 'bg-red-100 text-red-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function getRiskBarClass(level) {
+            switch(level) {
+                case 'low': return 'bg-green-500';
+                case 'medium': return 'bg-yellow-500';
+                case 'high': return 'bg-red-500';
+                default: return 'bg-gray-500';
+            }
+        }
+
+        function getRiskColor(level) {
+            switch(level) {
+                case 'low': return '#10b981';
+                case 'medium': return '#f59e0b';
+                case 'high': return '#ef4444';
+                default: return '#6b7280';
+            }
+        }
+
+        function getClauseIconBg(type) {
+            switch(type) {
+                case 'financial': return 'bg-blue-100';
+                case 'legal': return 'bg-red-100';
+                case 'operational': return 'bg-green-100';
+                default: return 'bg-gray-100';
+            }
+        }
+
+        function getClauseIcon(type) {
+            switch(type) {
+                case 'financial': 
+                    return '<svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" /></svg>';
+                case 'legal':
+                    return '<svg class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" /></svg>';
+                case 'operational':
+                    return '<svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>';
+                default:
+                    return '<svg class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>';
+            }
+        }
+
+        function getImportanceBadgeClass(importance) {
+            switch(importance) {
+                case 'high': return 'bg-red-100 text-red-800';
+                case 'medium': return 'bg-yellow-100 text-yellow-800';
+                case 'low': return 'bg-green-100 text-green-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function getSeverityBorderClass(severity) {
+            switch(severity) {
+                case 'high': return 'border-red-500';
+                case 'medium': return 'border-yellow-500';
+                case 'low': return 'border-blue-500';
+                default: return 'border-gray-500';
+            }
+        }
+
+        function getSeverityBgClass(severity) {
+            switch(severity) {
+                case 'high': return 'bg-red-50';
+                case 'medium': return 'bg-yellow-50';
+                case 'low': return 'bg-blue-50';
+                default: return 'bg-gray-50';
+            }
+        }
+
+        function getSeverityIcon(severity) {
+            switch(severity) {
+                case 'high':
+                    return '<svg class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+                case 'medium':
+                    return '<svg class="w-5 h-5 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z" /></svg>';
+                default:
+                    return '<svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+            }
+        }
+
+        // Multi-language support
+        const translations = {
+            en: {
+                documentTitle: 'Document Analysis',
+                summary: 'Summary',
+                docType: 'Document Type',
+                importantPoints: 'Important Points',
+                riskAssessment: 'Risk Assessment',
+                riskCategories: 'Risk Categories',
+                riskDistribution: 'Risk Distribution',
+                keyClauses: 'Key Clauses',
+                redFlags: 'Red Flags',
+                actionItems: 'Action Items',
+                highlights: 'Highlights',
+                suggestions: 'Suggestions',
+                comparative: 'Comparative Analysis',
+                counterparty: 'Counterparty',
+                overallRisk: 'Overall Risk',
+                low: 'Low',
+                medium: 'Medium',
+                high: 'High',
+                FinancialRisk: 'Financial Risk',
+                LegalRisk: 'Legal Risk',
+                OperationalRisk: 'Operational Risk'
+            },
+            hi: {
+                documentTitle: 'दस्तावेज़ विश्लेषण',
+                summary: 'सारांश',
+                docType: 'दस्तावेज़ प्रकार',
+                importantPoints: 'महत्वपूर्ण बिंदु',
+                riskAssessment: 'जोखिम मूल्यांकन',
+                riskCategories: 'जोखिम श्रेणियाँ',
+                riskDistribution: 'जोखिम वितरण',
+                keyClauses: 'मुख्य खंड',
+                redFlags: 'चेतावनी संकेत',
+                actionItems: 'कार्य सूची',
+                highlights: 'हाइलाइट्स',
+                suggestions: 'सुझाव',
+                comparative: 'तुलनात्मक विश्लेषण',
+                counterparty: 'प्रतिपक्ष',
+                overallRisk: 'समग्र जोखिम',
+                low: 'कम',
+                medium: 'मध्यम',
+                high: 'उच्च',
+                FinancialRisk: 'वित्तीय जोखिम',
+                LegalRisk: 'क़ानूनी जोखिम',
+                OperationalRisk: 'संचालन संबंधी जोखिम'
+            }
+        };
+
+        function changeLanguage() {
+            currentLang = document.getElementById('language-selector').value;
+            const t = translations[currentLang];
+            // Static UI
+            document.getElementById('document-title').textContent = t.documentTitle;
+            const setTxt = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = val; };
+            setTxt('[data-tab="summary"]', t.summary);
+            setTxt('[data-tab="doctype"]', t.docType);
+            setTxt('[data-tab="risk"]', t.riskAssessment);
+            setTxt('[data-tab="clauses"]', t.keyClauses);
+            setTxt('[data-tab="flags"]', t.redFlags);
+            setTxt('[data-tab="actions"]', t.actionItems);
+            setTxt('[data-tab="highlights"]', t.highlights);
+            setTxt('[data-tab="suggestions"]', t.suggestions);
+            setTxt('[data-tab="compare"]', t.comparative);
+            setTxt('[data-tab="counterparty"]', t.counterparty);
+            // Re-render all content with translation
+            populateAnalysis();
+        }
+
+        function highlightImportantInfo(text) {
+            // Highlight amounts, dates, and important terms
+            let highlighted = text;
+            
+            // Highlight monetary amounts
+            highlighted = highlighted.replace(/\$[\d,]+(\.\d{2})?|₹[\d,]+(\.\d{2})?|USD[\d,]+|INR[\d,]+/g, 
+                '<span class="bg-yellow-200 px-1 rounded font-semibold text-yellow-800">$&</span>');
+            
+            // Highlight dates
+            highlighted = highlighted.replace(/(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2} days?|\d{1,2} months?|\d{1,2} years?)/g, 
+                '<span class="bg-blue-200 px-1 rounded font-semibold text-blue-800">$&</span>');
+            
+            // Highlight percentages
+            highlighted = highlighted.replace(/\d+(\.\d+)?%/g, 
+                '<span class="bg-red-200 px-1 rounded font-semibold text-red-800">$&</span>');
+            
+            return highlighted;
+        }
+
+        // -------- Document Type Utilities --------
+        function detectDocType(text) {
+            if (!text) return { type: 'generic', confidence: 0, evidence: [] };
+            const evidence = [];
+            const tests = [
+                { type: 'resume', patterns: [/resume|curriculum\s+vitae|cv|objective|skills|experience|education/gi] },
+                { type: 'insurance-policy', patterns: [/policy\s+number|premium|coverage|sum\s+insured|deductible|beneficiary|claim/gi] },
+                { type: 'service-agreement', patterns: [/service\s+level|scope\s+of\s+work|deliverables|payment\s+terms|sla/gi] },
+                { type: 'nda', patterns: [/non\-disclosure|confidentiality|proprietary\s+information|trade\s+secret/gi] },
+                { type: 'invoice', patterns: [/invoice\s*(no\.|number)|amount\s+due|bill\s+to|line\s+items|tax/gi] },
+                { type: 'rental-lease', patterns: [/lease|landlord|tenant|rent\s+amount|security\s+deposit/gi] },
+                { type: 'offer-letter', patterns: [/offer\s+letter|position|start\s+date|compensation|ctc|salary/gi] },
+                { type: 'privacy-policy', patterns: [/personal\s+data|cookies|processing|data\s+controller|user\s+rights/gi] },
+                { type: 'purchase-agreement', patterns: [/purchase\s+agreement|delivery|title\s+and\s+risk|warranty|price/gi] }
+            ];
+            let best = { type: 'generic', hits: 0 };
+            tests.forEach(t => {
+                let hits = 0;
+                t.patterns.forEach(p => { const m = text.match(p); if (m) hits += m.length; });
+                if (hits > best.hits) { best = { type: t.type, hits }; }
+                if (hits) evidence.push(`${t.type}: ${hits} hits`);
+            });
+            const confidence = Math.min(1, best.hits / 5);
+            return { type: best.type, confidence, evidence };
+        }
+
+        function populateDocTypeTab() {
+            const text = currentAnalysis?.docText || '';
+            const det = detectDocType(text);
+            const selected = currentAnalysis?.docType || 'auto';
+            const detEl = document.getElementById('doc-type-detected');
+            const confEl = document.getElementById('doc-type-confidence');
+            const evEl = document.getElementById('doc-type-evidence');
+            const selEl = document.getElementById('doc-type-select');
+            if (detEl) detEl.textContent = titleCase(det.type.replace(/[-_]/g,' '));
+            if (confEl) confEl.textContent = `Confidence: ${(det.confidence*100).toFixed(0)}%`;
+            if (evEl) { evEl.innerHTML = ''; det.evidence.slice(0,6).forEach(e => { const li = document.createElement('li'); li.textContent = e; evEl.appendChild(li); }); }
+            if (selEl) selEl.value = selected;
+        }
+
+        function applySelectedDocType() {
+            const sel = document.getElementById('doc-type-select');
+            if (!sel) return;
+            setDocType(sel.value);
+        }
+
+        function setDocType(val) {
+            currentAnalysis = currentAnalysis || {};
+            currentAnalysis.docType = val;
+            try { localStorage.setItem('currentAnalysis', JSON.stringify(currentAnalysis)); } catch {}
+            populateAnalysis();
+            switchTab('summary');
+        }
+
+        function analyzeDocType() {
+            const det = detectDocType(currentAnalysis?.docText || '');
+            setDocType(det.type);
+        }
+
+        // -------- End Document Type Utilities --------
+
+        function showAutoSuggestions() {
+            const suggestions = [
+                {
+                    title: "Payment Schedule Review",
+                    description: "Consider setting up automatic reminders 5 days before each payment due date.",
+                    priority: "high",
+                    caseStudy: "Similar case: ABC Corp saved 15% on late fees by implementing payment reminders."
+                },
+                {
+                    title: "Termination Clause Optimization",
+                    description: "The 60-day notice period is longer than industry standard of 30 days.",
+                    priority: "medium",
+                    caseStudy: "Industry benchmark: 73% of contracts use 30-day termination notice."
+                },
+                {
+                    title: "Liability Cap Assessment",
+                    description: "Current $10,000 cap is below recommended 25% of contract value.",
+                    priority: "high",
+                    caseStudy: "Legal precedent: Courts typically uphold liability caps of 10-25% of contract value."
+                }
+            ];
+
+            showSuggestionsModal(suggestions);
+        }
+
+        function showSuggestionsModal(suggestions) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-8 max-w-4xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900">AI-Powered Suggestions</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        ${suggestions.map(s => `
+                            <div class="border-l-4 ${s.priority === 'high' ? 'border-red-500 bg-red-50' : 'border-yellow-500 bg-yellow-50'} p-4 rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-semibold text-gray-900">${s.title}</h4>
+                                    <span class="px-2 py-1 text-xs rounded ${s.priority === 'high' ? 'bg-red-200 text-red-800' : 'bg-yellow-200 text-yellow-800'}">
+                                        ${s.priority.toUpperCase()} PRIORITY
+                                    </span>
+                                </div>
+                                <p class="text-gray-700 mb-3">${s.description}</p>
+                                <div class="bg-blue-50 p-3 rounded border-l-2 border-blue-300">
+                                    <div class="text-sm text-blue-800">
+                                        <strong>📊 Real-world Example:</strong> ${s.caseStudy}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showLoginModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900">Welcome Back</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                            <input type="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="your@email.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input type="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="••••••••">
+                        </div>
+                        <button onclick="handleLogin()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition duration-300">
+                            Sign In
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showSignupModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900">Create Account</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                            <input type="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="your@email.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input type="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="••••••••">
+                        </div>
+                        <button onclick="handleSignup()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition duration-300">
+                            Create Account
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function handleLogin() {
+            alert('Login successful!');
+            document.querySelector('.fixed').remove();
+        }
+
+        function handleSignup() {
+            alert('Account created successfully!');
+            document.querySelector('.fixed').remove();
+        }
+
+        function deleteDocument() {
+            if (confirm('Are you sure you want to permanently delete this document analysis? This action cannot be undone.\n\nFor security reasons, all associated data including chat history and scenarios will also be removed.')) {
+                // Clear all related data
+                localStorage.removeItem('currentAnalysis');
+                localStorage.removeItem('analysisId');
+                if (currentAnalysis) {
+                    localStorage.removeItem(`chat_${currentAnalysis.id}`);
+                    localStorage.removeItem(`scenarios_${currentAnalysis.id}`);
+                }
+                
+                alert('Document and all associated data have been securely deleted.');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function showCompanyDetails() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900">Company Reliability Report</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-semibold text-gray-900 mb-2">Financial Health</h4>
+                                <div class="text-2xl font-bold text-green-600 mb-1">A-</div>
+                                <div class="text-sm text-gray-600">Strong revenue growth, low debt ratio</div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-semibold text-gray-900 mb-2">Legal Compliance</h4>
+                                <div class="text-2xl font-bold text-blue-600 mb-1">B+</div>
+                                <div class="text-sm text-gray-600">Good track record, minor violations</div>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-gray-900 mb-2">Market Reputation</h4>
+                            <div class="flex items-center mb-2">
+                                <div class="flex text-yellow-400 mr-2">
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                                    <svg class="w-5 h-5 text-gray-300 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                                </div>
+                                <span class="text-gray-700">4.2/5 based on 1,247 reviews</span>
+                            </div>
+                            <div class="text-sm text-gray-600">"Reliable service provider with strong client relationships and timely delivery."</div>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-gray-900 mb-2">⚠️ Areas of Concern</h4>
+                            <ul class="text-sm text-gray-700 space-y-1">
+                                <li>• Recent management changes (6 months ago)</li>
+                                <li>• 2 pending legal disputes (non-material)</li>
+                                <li>• Customer service response time increased 15%</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+{
+  "educationLoans": {
+    "banks": [
+      {
+        "id": "sbi",
+        "name": "State Bank of India (SBI)",
+        "logo": "https://www.sbi.co.in/documents/16012/1400784/logo.png",
+        "educationLoan": {
+          "interestRate": {
+            "min": 9.15,
+            "max": 11.15,
+            "type": "Floating (Base Rate + Spread)"
+          },
+          "loanAmount": {
+            "domestic": {
+              "min": 100000,
+              "max": 1500000
+            },
+            "abroad": {
+              "min": 100000,
+              "max": 30000000
+            }
+          },
+          "processingFee": {
+            "percentage": 0.5,
+            "min": 2500,
+            "max": 10000
+          },
+          "collateral": {
+            "required": "Above ₹7.5 Lakhs",
+            "acceptedTypes": ["Property", "Fixed Deposits", "NSC", "Insurance Policies"]
+          },
+          "repayment": {
+            "tenureYears": {
+              "min": 5,
+              "max": 15
+            },
+            "moratoriumPeriod": "Course duration + 1 year",
+            "prepaymentCharges": "Nil for floating rate"
+          },
+          "eligibility": {
+            "coApplicant": "Required (Parent/Spouse/Guardian)",
+            "minAge": 18,
+            "maxAge": 35,
+            "academicRequirement": "Admission secured in recognized institution"
+          },
+          "specialFeatures": [
+            "Tax benefits under Section 80E",
+            "Simple interest during moratorium",
+            "Scholarship facility available",
+            "Online application process"
+          ],
+          "pros": [
+            "Lower interest rates",
+            "Government backing",
+            "Wide branch network",
+            "Flexible repayment options"
+          ],
+          "cons": [
+            "Lengthy documentation",
+            "Slower processing time",
+            "Strict eligibility criteria"
+          ]
+        }
+      },
+      {
+        "id": "hdfc",
+        "name": "HDFC Bank",
+        "logo": "https://www.hdfcbank.com/assets/images/common/logo.png",
+        "educationLoan": {
+          "interestRate": {
+            "min": 9.50,
+            "max": 13.25,
+            "type": "Floating (HDFC PLR + Spread)"
+          },
+          "loanAmount": {
+            "domestic": {
+              "min": 100000,
+              "max": 2000000
+            },
+            "abroad": {
+              "min": 100000,
+              "max": 40000000
+            }
+          },
+          "processingFee": {
+            "percentage": 1.0,
+            "min": 5000,
+            "max": 25000
+          },
+          "collateral": {
+            "required": "Above ₹7.5 Lakhs",
+            "acceptedTypes": ["Residential/Commercial Property", "FDs", "Liquid Securities"]
+          },
+          "repayment": {
+            "tenureYears": {
+              "min": 5,
+              "max": 20
+            },
+            "moratoriumPeriod": "Course duration + 6 months",
+            "prepaymentCharges": "2% if prepaid within 2 years"
+          },
+          "eligibility": {
+            "coApplicant": "Required (Parent/Guardian/Spouse)",
+            "minAge": 18,
+            "maxAge": 35,
+            "academicRequirement": "Confirmed admission in approved institution"
+          },
+          "specialFeatures": [
+            "Quick processing (7-10 days)",
+            "Digital documentation",
+            "Education loan app",
+            "Pre-approved offers for existing customers"
+          ],
+          "pros": [
+            "Fast approval process",
+            "High loan amounts",
+            "Digital-first approach",
+            "Excellent customer service"
+          ],
+          "cons": [
+            "Higher processing fees",
+            "Stricter income requirements",
+            "Limited branch presence in rural areas"
+          ]
+        }
+      },
+      {
+        "id": "icici",
+        "name": "ICICI Bank",
+        "logo": "https://www.icicibank.com/assets/images/icicibank-logo.png",
+        "educationLoan": {
+          "interestRate": {
+            "min": 9.50,
+            "max": 14.00,
+            "type": "Floating (Base Rate + Spread)"
+          },
+          "loanAmount": {
+            "domestic": {
+              "min": 100000,
+              "max": 2000000
+            },
+            "abroad": {
+              "min": 200000,
+              "max": 50000000
+            }
+          },
+          "processingFee": {
+            "percentage": 1.0,
+            "min": 5000,
+            "max": 50000
+          },
+          "collateral": {
+            "required": "Above ₹7.5 Lakhs",
+            "acceptedTypes": ["Immovable Property", "Fixed Deposits", "Life Insurance", "NSC"]
+          },
+          "repayment": {
+            "tenureYears": {
+              "min": 5,
+              "max": 20
+            },
+            "moratoriumPeriod": "Course period + 1 year or 6 months after employment",
+            "prepaymentCharges": "2% for first 3 years, then nil"
+          },
+          "eligibility": {
+            "coApplicant": "Required (Parent/Guardian)",
+            "minAge": 18,
+            "maxAge": 35,
+            "academicRequirement": "Admission in recognized institution with good academic record"
+          },
+          "specialFeatures": [
+            "Instant approval up to ₹1 crore",
+            "Flexible EMI options",
+            "Study abroad specialists",
+            "Visa guidance support"
+          ],
+          "pros": [
+            "Very high loan limits",
+            "Instant approval facility",
+            "Strong international presence",
+            "Comprehensive support services"
+          ],
+          "cons": [
+            "Higher interest rates",
+            "Complex documentation for high amounts",
+            "Strict credit score requirements"
+          ]
+        }
+      },
+      {
+        "id": "axis",
+        "name": "Axis Bank",
+        "logo": "https://www.axisbank.com/images/default-source/revamp_common/axisbank_logo.png",
+        "educationLoan": {
+          "interestRate": {
+            "min": 10.75,
+            "max": 15.20,
+            "type": "Floating (Benchmark Rate + Spread)"
+          },
+          "loanAmount": {
+            "domestic": {
+              "min": 50000,
+              "max": 1500000
+            },
+            "abroad": {
+              "min": 100000,
+              "max": 35000000
+            }
+          },
+          "processingFee": {
+            "percentage": 1.0,
+            "min": 10000,
+            "max": 25000
+          },
+          "collateral": {
+            "required": "Above ₹7.5 Lakhs",
+            "acceptedTypes": ["Property", "FD/NSC/KVP", "LIC Policy", "Shares/Mutual Funds"]
+          },
+          "repayment": {
+            "tenureYears": {
+              "min": 5,
+              "max": 15
+            },
+            "moratoriumPeriod": "Course duration + 1 year",
+            "prepaymentCharges": "2% if prepaid within first 2 years"
+          },
+          "eligibility": {
+            "coApplicant": "Required (Parent/Guardian/Spouse)",
+            "minAge": 18,
+            "maxAge": 35,
+            "academicRequirement": "Admission confirmed in recognized institution"
+          },
+          "specialFeatures": [
+            "Career guidance and counseling",
+            "Forex card facility",
+            "Study abroad loan specialists",
+            "Partnership with education consultants"
+          ],
+          "pros": [
+            "Specialized study abroad support",
+            "Career counseling services",
+            "Flexible documentation",
+            "Quick decision making"
+          ],
+          "cons": [
+            "Higher interest rates",
+            "Lower loan limits for domestic studies",
+            "Higher processing fees"
+          ]
+        }
+      },
+      {
+        "id": "pnb",
+        "name": "Punjab National Bank (PNB)",
+        "logo": "https://www.pnbindia.in/images/logo-main.png",
+        "educationLoan": {
+          "interestRate": {
+            "min": 8.85,
+            "max": 11.15,
+            "type": "Floating (Repo Rate + Spread)"
+          },
+          "loanAmount": {
+            "domestic": {
+              "min": 50000,
+              "max": 1000000
+            },
+            "abroad": {
+              "min": 100000,
+              "max": 30000000
+            }
+          },
+          "processingFee": {
+            "percentage": 0.5,
+            "min": 1000,
+            "max": 10000
+          },
+          "collateral": {
+            "required": "Above ₹7.5 Lakhs",
+            "acceptedTypes": ["Immovable Property", "Bank FD/NSC/KVP", "LIC Policy"]
+          },
+          "repayment": {
+            "tenureYears": {
+              "min": 5,
+              "max": 15
+            },
+            "moratoriumPeriod": "Course duration + 1 year",
+            "prepaymentCharges": "Nil after 1 year"
+          },
+          "eligibility": {
+            "coApplicant": "Required (Parent/Guardian)",
+            "minAge": 18,
+            "maxAge": 35,
+            "academicRequirement": "Secured admission in approved institution"
+          },
+          "specialFeatures": [
+            "Lowest processing fees",
+            "Simple application process",
+            "Quick approval for existing customers",
+            "Rural area coverage"
+          ],
+          "pros": [
+            "Competitive interest rates",
+            "Low processing fees",
+            "Government bank reliability",
+            "Good rural presence"
+          ],
+          "cons": [
+            "Lower maximum loan amounts",
+            "Limited digital services",
+            "Slower processing compared to private banks"
+          ]
+        }
+      },
+      {
+        "id": "kotak",
+        "name": "Kotak Mahindra Bank",
+        "logo": "https://www.kotak.com/content/dam/Kotak/logo/kotak-logo.png",
+        "educationLoan": {
+          "interestRate": {
+            "min": 10.50,
+            "max": 16.00,
+            "type": "Floating (Prime Lending Rate + Spread)"
+          },
+          "loanAmount": {
+            "domestic": {
+              "min": 100000,
+              "max": 2000000
+            },
+            "abroad": {
+              "min": 500000,
+              "max": 50000000
+            }
+          },
+          "processingFee": {
+            "percentage": 1.5,
+            "min": 7500,
+            "max": 30000
+          },
+          "collateral": {
+            "required": "Above ₹7.5 Lakhs",
+            "acceptedTypes": ["Property", "Liquid Securities", "Bank Deposits", "LIC Policies"]
+          },
+          "repayment": {
+            "tenureYears": {
+              "min": 5,
+              "max": 20
+            },
+            "moratoriumPeriod": "Course duration + 6 months to 1 year",
+            "prepaymentCharges": "2% for first 2 years, 1% thereafter"
+          },
+          "eligibility": {
+            "coApplicant": "Required (Parent/Guardian/Spouse)",
+            "minAge": 18,
+            "maxAge": 35,
+            "academicRequirement": "Admission in premier institutions preferred"
+          },
+          "specialFeatures": [
+            "Premium banking experience",
+            "Dedicated relationship manager",
+            "Fast-track approval process",
+            "Comprehensive financial planning"
+          ],
+          "pros": [
+            "High loan amounts",
+            "Premium service quality",
+            "Flexible repayment options",
+            "Strong corporate relationships"
+          ],
+          "cons": [
+            "Higher interest rates",
+            "Higher processing fees",
+            "Stringent eligibility criteria",
+            "Limited branch network"
+          ]
+        }
+      }
+    ],
+    "comparisonFactors": [
+      {
+        "factor": "Interest Rate",
+        "weight": 0.25,
+        "type": "cost",
+        "description": "Lower is better"
+      },
+      {
+        "factor": "Processing Fee",
+        "weight": 0.10,
+        "type": "cost",
+        "description": "Lower is better"
+      },
+      {
+        "factor": "Maximum Loan Amount",
+        "weight": 0.20,
+        "type": "benefit",
+        "description": "Higher is better"
+      },
+      {
+        "factor": "Repayment Tenure",
+        "weight": 0.15,
+        "type": "benefit",
+        "description": "Longer tenure provides flexibility"
+      },
+      {
+        "factor": "Moratorium Period",
+        "weight": 0.10,
+        "type": "benefit",
+        "description": "Longer moratorium is better"
+      },
+      {
+        "factor": "Collateral Requirements",
+        "weight": 0.05,
+        "type": "cost",
+        "description": "Lower collateral requirement is better"
+      },
+      {
+        "factor": "Processing Speed",
+        "weight": 0.10,
+        "type": "benefit",
+        "description": "Faster processing is better"
+      },
+      {
+        "factor": "Special Features",
+        "weight": 0.05,
+        "type": "benefit",
+        "description": "More features add value"
+      }
+    ]
+  }
+}

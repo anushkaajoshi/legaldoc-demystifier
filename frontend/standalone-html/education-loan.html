@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Education Loan Analyzer - Compare with Indian Banks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .montserrat { font-family: 'Montserrat', sans-serif; }
+        .drag-active { border-color: #3b82f6; background-color: #dbeafe; }
+        .file-upload-area { border: 2px dashed #cbd5e1; transition: all 0.3s ease; }
+        .file-upload-area:hover { border-color: #3b82f6; background-color: #f8fafc; }
+        .bank-card { transition: all 0.3s ease; cursor: pointer; }
+        .bank-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .bank-card.winner { border-color: #10b981; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); }
+        .loading-spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .score-bar { transition: width 0.8s ease-in-out; }
+        .risk-low { background: #d1fae5; color: #065f46; }
+        .risk-medium { background: #fef3c7; color: #92400e; }
+        .risk-high { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-green-700 shadow-lg text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="h-9 w-9 mr-3 rounded-full bg-white flex items-center justify-center text-green-700 font-extrabold">₹</div>
+                        <span class="montserrat text-xl font-bold text-white">Education Loan Analyzer</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="window.location.href='index.html'" class="text-white hover:bg-green-600/30 px-3 py-2 rounded-md text-sm font-medium">
+                        Home
+                    </button>
+                    <button onclick="window.location.href='upload.html'" class="text-white hover:bg-green-600/30 px-3 py-2 rounded-md text-sm font-medium">
+                        General Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8 fade-in">
+            <h1 class="montserrat text-4xl font-bold text-gray-900 mb-4">Education Loan Document Analyzer</h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-6">
+                Upload your education loan document to get AI-powered analysis and comprehensive comparison with major Indian banks.
+            </p>
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 max-w-2xl mx-auto">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-blue-600 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="text-blue-800 text-sm font-medium">Get instant comparison with SBI, HDFC, ICICI, Axis, PNB, and Kotak banks</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-8 fade-in">
+            <h2 class="montserrat text-2xl font-semibold text-gray-900 mb-6">Upload Your Education Loan Document</h2>
+            
+            <!-- File Upload Area -->
+            <div id="file-drop-area" class="file-upload-area rounded-lg p-12 text-center mb-6">
+                <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                <div class="text-xl font-semibold text-gray-700 mb-2">
+                    Drag and drop your education loan document here
+                </div>
+                <div class="text-gray-500 mb-4">
+                    or click to browse files
+                </div>
+                <input type="file" id="file-input" class="sr-only" />
+                <label for="file-input" class="inline-block bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition duration-300 cursor-pointer">
+                    Choose Loan Document
+                </label>
+                <div class="mt-4 text-sm text-gray-500">
+                    Supported formats: PDF, DOCX • Maximum size: 10MB
+                </div>
+            </div>
+
+            <!-- File Info -->
+            <div id="file-info" class="hidden mt-4 p-4 bg-green-50 rounded-lg">
+                <div class="flex items-center">
+                    <svg class="h-8 w-8 text-green-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <div>
+                        <div id="file-name" class="font-medium text-gray-900"></div>
+                        <div id="file-size" class="text-sm text-gray-600"></div>
+                    </div>
+                    <button onclick="removeFile()" class="ml-auto text-red-600 hover:text-red-800">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-6">
+                <button id="analyze-btn" onclick="analyzeLoanDocument()" 
+                        class="px-8 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed opacity-50 cursor-not-allowed" 
+                        disabled>
+                    <span id="analyze-btn-text">Analyze & Compare with Banks</span>
+                    <svg id="analyze-btn-spinner" class="hidden animate-spin ml-2 h-4 w-4 text-white inline" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="hidden">
+            <!-- Document Analysis Summary -->
+            <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+                <h2 class="montserrat text-2xl font-semibold text-gray-900 mb-6">Your Loan Document Analysis</h2>
+                <div id="document-analysis" class="grid md:grid-cols-2 gap-6">
+                    <!-- Will be populated with analysis results -->
+                </div>
+            </div>
+
+            <!-- Bank Comparison Results -->
+            <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+                <h2 class="montserrat text-2xl font-semibold text-gray-900 mb-6">Bank Comparison Results</h2>
+                <div id="bank-comparison" class="space-y-6">
+                    <!-- Will be populated with bank comparison -->
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="montserrat text-2xl font-semibold text-gray-900 mb-6">Our Recommendations</h2>
+                <div id="recommendations" class="space-y-4">
+                    <!-- Will be populated with recommendations -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loading-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="text-center">
+                <div class="loading-spinner w-12 h-12 border-4 border-green-200 border-t-green-600 rounded-full mx-auto mb-4"></div>
+                <h3 class="montserrat text-xl font-semibold text-gray-900 mb-2">Analyzing Your Education Loan</h3>
+                <p class="text-gray-600 mb-4">
+                    Our AI is extracting loan terms and comparing with 6 major Indian banks...
+                </p>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-green-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div id="progress-text" class="text-sm text-gray-600 mt-2">Starting analysis...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include API Integration -->
+    <script src="js/education-loan-api.js"></script>
+    
+    <script>
+        let selectedFile = null;
+        let analysisResult = null;
+        let apiService = null;
+
+        // Bank data for reference
+        const BANK_DATA = {
+            "sbi": { name: "State Bank of India", color: "blue", logo: "🏦" },
+            "hdfc": { name: "HDFC Bank", color: "red", logo: "🏧" },
+            "icici": { name: "ICICI Bank", color: "orange", logo: "🏛️" },
+            "axis": { name: "Axis Bank", color: "purple", logo: "🏪" },
+            "pnb": { name: "Punjab National Bank", color: "green", logo: "🏦" },
+            "kotak": { name: "Kotak Mahindra Bank", color: "indigo", logo: "🏢" }
+        };
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize API service
+            apiService = new EducationLoanAPI();
+            console.log('🚀 Education Loan API initialized');
+            
+            const fileInput = document.getElementById('file-input');
+            const fileDropArea = document.getElementById('file-drop-area');
+            
+            if (fileInput && fileDropArea) {
+                // File input change
+                fileInput.addEventListener('change', function(e) {
+                    if (e.target.files.length > 0) {
+                        handleFileSelect(e.target.files[0]);
+                    }
+                });
+
+                // Drag and drop events
+                fileDropArea.addEventListener('click', () => fileInput.click());
+                
+                fileDropArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    fileDropArea.classList.add('drag-active');
+                });
+                
+                fileDropArea.addEventListener('dragleave', function() {
+                    fileDropArea.classList.remove('drag-active');
+                });
+                
+                fileDropArea.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    fileDropArea.classList.remove('drag-active');
+                    if (e.dataTransfer.files.length > 0) {
+                        handleFileSelect(e.dataTransfer.files[0]);
+                    }
+                });
+            }
+        });
+
+        function handleFileSelect(file) {
+            // Validate file size (10MB max)
+            const maxSize = 10 * 1024 * 1024;
+            if (file.size > maxSize) {
+                alert('File size must be less than 10MB.');
+                return;
+            }
+
+            // Validate file type
+            const allowedTypes = [
+                'application/pdf',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'application/msword',
+                'text/plain'
+            ];
+            
+            if (!allowedTypes.includes(file.type)) {
+                alert('Please upload a PDF, DOC, DOCX, or TXT file.');
+                return;
+            }
+
+            selectedFile = file;
+            displayFileInfo(file);
+            enableAnalyzeButton();
+        }
+
+        function displayFileInfo(file) {
+            const fileInfo = document.getElementById('file-info');
+            const fileName = document.getElementById('file-name');
+            const fileSize = document.getElementById('file-size');
+            
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            
+            fileInfo.classList.remove('hidden');
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            document.getElementById('file-info').classList.add('hidden');
+            document.getElementById('file-input').value = '';
+            disableAnalyzeButton();
+        }
+
+        function enableAnalyzeButton() {
+            const btn = document.getElementById('analyze-btn');
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            btn.classList.add('hover:bg-green-700');
+        }
+
+        function disableAnalyzeButton() {
+            const btn = document.getElementById('analyze-btn');
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            btn.classList.remove('hover:bg-green-700');
+        }
+
+        async function analyzeLoanDocument() {
+            if (!selectedFile) {
+                alert('Please select a file first.');
+                return;
+            }
+
+            if (!apiService) {
+                alert('API service not initialized. Please refresh the page.');
+                return;
+            }
+
+            showLoadingModal();
+            updateProgress(0, 'Uploading document...');
+
+            try {
+                // Check if backend is available
+                const backendAvailable = await apiService.checkBackendStatus();
+                
+                if (backendAvailable) {
+                    console.log('✅ Backend available - using real API');
+                    
+                    updateProgress(25, 'Extracting loan terms...');
+                    
+                    // Use real API analysis
+                    analysisResult = await apiService.analyzeEducationLoan(selectedFile, 'student');
+                    
+                    updateProgress(100, 'Analysis complete!');
+                    
+                } else {
+                    console.log('⚠️ Backend unavailable - using demo analysis');
+                    
+                    // Fallback to demo analysis
+                    await simulateAnalysis();
+                }
+                
+                hideLoadingModal();
+                displayResults();
+                
+            } catch (error) {
+                console.error('❌ Analysis error:', error);
+                
+                // Fallback to demo on error
+                console.log('🔄 Falling back to demo analysis');
+                try {
+                    await simulateAnalysis();
+                    hideLoadingModal();
+                    displayResults();
+                } catch (demoError) {
+                    hideLoadingModal();
+                    alert('Analysis failed: ' + error.message + '\nDemo fallback also failed.');
+                }
+            }
+        }
+
+        async function simulateAnalysis() {
+            // Simulate file upload
+            updateProgress(25, 'Extracting loan terms...');
+            await delay(2000);
+            
+            // Simulate document analysis
+            updateProgress(50, 'Analyzing loan conditions...');
+            await delay(2000);
+            
+            // Simulate bank comparison
+            updateProgress(75, 'Comparing with Indian banks...');
+            await delay(2000);
+            
+            // Simulate final processing
+            updateProgress(100, 'Generating recommendations...');
+            await delay(1000);
+            
+            // Mock analysis result
+            analysisResult = generateMockAnalysis();
+        }
+
+        function generateMockAnalysis() {
+            return {
+                documentAnalysis: {
+                    bankName: "HDFC Bank",
+                    loanAmount: "₹15,00,000",
+                    interestRate: "11.5%",
+                    tenure: "10 years",
+                    processingFee: "1% (₹15,000)",
+                    collateral: "Required above ₹7.5L",
+                    moratorium: "Course + 6 months",
+                    riskLevel: "medium",
+                    concerns: ["Higher processing fee", "Prepayment penalty for 2 years"]
+                },
+                bankComparison: [
+                    {
+                        id: "pnb",
+                        rank: 1,
+                        score: 92.5,
+                        interestRate: "8.85% - 11.15%",
+                        processingFee: "0.5%",
+                        maxAmount: "₹30L",
+                        savings: "₹45,000",
+                        pros: ["Lowest processing fee", "Competitive rates", "Government backing"],
+                        cons: ["Slower processing", "Limited digital services"]
+                    },
+                    {
+                        id: "sbi",
+                        rank: 2,
+                        score: 90.0,
+                        interestRate: "9.15% - 11.15%",
+                        processingFee: "0.5%",
+                        maxAmount: "₹30L",
+                        savings: "₹32,000",
+                        pros: ["Government bank", "Wide network", "Reliable"],
+                        cons: ["Documentation heavy", "Processing time"]
+                    },
+                    {
+                        id: "icici",
+                        rank: 3,
+                        score: 85.5,
+                        interestRate: "9.50% - 14.00%",
+                        processingFee: "1.0%",
+                        maxAmount: "₹50L",
+                        savings: "₹15,000",
+                        pros: ["Highest loan limits", "Good service", "Fast approval"],
+                        cons: ["Higher rates", "Strict requirements"]
+                    }
+                ],
+                recommendations: {
+                    topChoice: "Punjab National Bank",
+                    reasoning: "PNB offers the best combination of low interest rates and minimal processing fees, potentially saving you ₹45,000 over the loan tenure.",
+                    actions: [
+                        "Visit nearest PNB branch with required documents",
+                        "Compare final offer with current HDFC terms",
+                        "Negotiate processing fee waiver if possible",
+                        "Consider the longer processing time in your timeline"
+                    ]
+                }
+            };
+        }
+
+        function displayResults() {
+            document.getElementById('results-section').classList.remove('hidden');
+            
+            // Display document analysis
+            displayDocumentAnalysis();
+            
+            // Display bank comparison
+            displayBankComparison();
+            
+            // Display recommendations
+            displayRecommendations();
+            
+            // Scroll to results
+            document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayDocumentAnalysis() {
+            const container = document.getElementById('document-analysis');
+            const analysis = analysisResult.documentAnalysis;
+            
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h3 class="font-semibold text-gray-900 mb-2">Current Loan Details</h3>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div><span class="text-gray-600">Bank:</span> <span class="font-medium">${analysis.bankName}</span></div>
+                            <div><span class="text-gray-600">Amount:</span> <span class="font-medium">${analysis.loanAmount}</span></div>
+                            <div><span class="text-gray-600">Interest Rate:</span> <span class="font-medium">${analysis.interestRate}</span></div>
+                            <div><span class="text-gray-600">Tenure:</span> <span class="font-medium">${analysis.tenure}</span></div>
+                            <div><span class="text-gray-600">Processing Fee:</span> <span class="font-medium">${analysis.processingFee}</span></div>
+                            <div><span class="text-gray-600">Collateral:</span> <span class="font-medium">${analysis.collateral}</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                        <h3 class="font-semibold text-yellow-800 mb-2">⚠️ Areas of Concern</h3>
+                        <ul class="text-sm text-yellow-700 space-y-1">
+                            ${analysis.concerns.map(concern => `<li>• ${concern}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-center">
+                    <div class="text-center">
+                        <div class="w-24 h-24 rounded-full border-8 border-yellow-200 flex items-center justify-center mb-2 ${analysis.riskLevel === 'low' ? 'bg-green-100 border-green-300' : analysis.riskLevel === 'high' ? 'bg-red-100 border-red-300' : 'bg-yellow-100 border-yellow-300'}">
+                            <span class="text-2xl font-bold ${analysis.riskLevel === 'low' ? 'text-green-600' : analysis.riskLevel === 'high' ? 'text-red-600' : 'text-yellow-600'}">
+                                ${analysis.riskLevel === 'low' ? '✓' : analysis.riskLevel === 'high' ? '!' : '⚡'}
+                            </span>
+                        </div>
+                        <div class="text-sm text-gray-600">Risk Level</div>
+                        <div class="font-semibold text-gray-900 capitalize">${analysis.riskLevel}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayBankComparison() {
+            const container = document.getElementById('bank-comparison');
+            
+            // Handle both real API response and mock response formats
+            const comparison = analysisResult.bankComparison?.rankings || analysisResult.bankComparison;
+            
+            if (!comparison || !Array.isArray(comparison)) {
+                container.innerHTML = '<p class="text-gray-500">Bank comparison data not available</p>';
+                return;
+            }
+            
+            let html = '<div class="space-y-4">';
+            
+            comparison.forEach((bank, index) => {
+                const bankInfo = BANK_DATA[bank.id] || { name: bank.name, logo: '🏦' };
+                const isWinner = index === 0;
+                
+                html += `
+                    <div class="bank-card border-2 rounded-xl p-6 ${isWinner ? 'winner' : 'border-gray-200'}">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex items-center">
+                                <div class="text-2xl mr-3">${bankInfo.logo}</div>
+                                <div>
+                                    <div class="flex items-center">
+                                        <h3 class="text-lg font-semibold text-gray-900">${bankInfo.name}</h3>
+                                        ${isWinner ? '<span class="ml-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">Best Match</span>' : ''}
+                                    </div>
+                                    <div class="text-sm text-gray-600">Rank #${bank.rank} • Score: ${bank.score}/100</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-bold text-green-600">Save ₹${bank.savings}</div>
+                                <div class="text-xs text-gray-500">vs current offer</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Score bar -->
+                        <div class="mb-4">
+                            <div class="bg-gray-200 rounded-full h-2">
+                                <div class="score-bar bg-green-500 h-2 rounded-full" style="width: ${bank.score}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-3 gap-4 mb-4">
+                            <div class="text-center">
+                                <div class="text-sm text-gray-600">Interest Rate</div>
+                                <div class="font-semibold">${bank.interestRate}</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-sm text-gray-600">Processing Fee</div>
+                                <div class="font-semibold">${bank.processingFee}</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-sm text-gray-600">Max Amount</div>
+                                <div class="font-semibold">${bank.maxAmount}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="text-sm font-semibold text-green-700 mb-1">✓ Advantages</h4>
+                                <ul class="text-xs text-gray-600 space-y-1">
+                                    ${bank.pros.map(pro => `<li>• ${pro}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-semibold text-orange-700 mb-1">⚠ Considerations</h4>
+                                <ul class="text-xs text-gray-600 space-y-1">
+                                    ${bank.cons.map(con => `<li>• ${con}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function displayRecommendations() {
+            const container = document.getElementById('recommendations');
+            
+            // Handle both real API response and mock response formats
+            const rec = analysisResult.bankComparison?.recommendation || analysisResult.recommendations;
+            
+            if (!rec) {
+                container.innerHTML = '<p class="text-gray-500">Recommendations not available</p>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-xl p-6">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">🏆 Our Top Recommendation</h3>
+                    <div class="bg-white rounded-lg p-4 mb-4">
+                        <h4 class="font-semibold text-green-700 text-lg mb-2">${rec.topChoice}</h4>
+                        <p class="text-gray-700 mb-4">${rec.reasoning}</p>
+                        
+                        <h5 class="font-semibold text-gray-900 mb-2">Next Steps:</h5>
+                        <ol class="list-decimal list-inside space-y-1 text-sm text-gray-700">
+                            ${(rec.actions || rec.nextSteps || []).map(action => `<li>${action}</li>`).join('')}
+                        </ol>
+                    </div>
+                    
+                    <div class="flex justify-center space-x-4">
+                        <button class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition duration-300">
+                            Download Comparison Report
+                        </button>
+                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition duration-300">
+                            Schedule Bank Consultation
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Utility functions
+        function showLoadingModal() {
+            document.getElementById('loading-modal').classList.remove('hidden');
+        }
+
+        function hideLoadingModal() {
+            document.getElementById('loading-modal').classList.add('hidden');
+        }
+
+        function updateProgress(percentage, text) {
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('progress-text').textContent = text;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>

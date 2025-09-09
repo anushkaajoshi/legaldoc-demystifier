@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Q&A - Legal Docs Demystifier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .montserrat { font-family: 'Montserrat', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); }
+        .chat-message { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .typing-indicator { animation: pulse 1.5s infinite; }
+        .chat-container { height: calc(100vh - 200px); }
+        .message-bubble { max-width: 80%; }
+        .user-message { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .ai-message { background: #f8fafc; border: 1px solid #e2e8f0; }
+        .suggested-question { transition: all 0.3s ease; }
+        .suggested-question:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .chat-input:focus { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .scroll-smooth { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-blue-700 shadow-lg sticky top-0 z-40 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="h-9 w-9 mr-2 rounded-full bg-white flex items-center justify-center text-blue-700 font-extrabold">G</div>
+                        <span class="montserrat text-xl font-bold text-white">The Genovators · Legal Docs Demystifier</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Language Selector -->
+                    <div class="relative">
+                        <select id="language-selector" onchange="changeLanguage()" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="en">🇺🇸 English</option>
+                            <option value="hi">🇮🇳 हिंदी</option>
+                        </select>
+                    </div>
+                    <button onclick="showLoginModal()" class="text-white hover:bg-blue-600/30 px-4 py-2 rounded-lg font-medium transition duration-300 border border-white/30 hover:border-white/60">
+                        Login
+                    </button>
+                    <button onclick="showSignupModal()" class="bg-white hover:bg-blue-50 text-blue-700 px-4 py-2 rounded-lg font-medium transition duration-300">
+                        Sign Up
+                    </button>
+                    <button onclick="goBackToAnalysis()" class="text-white hover:bg-blue-600/30 px-3 py-2 rounded-md text-sm font-medium flex items-center">
+                        <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Back to Analysis
+                    </button>
+                    <button onclick="window.location.href='index.html'" class="text-white hover:bg-blue-600/30 px-3 py-2 rounded-md text-sm font-medium">
+                        Home
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-6 fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="montserrat text-3xl font-bold text-gray-900 mb-2">Document Q&A</h1>
+                    <p class="text-gray-600 flex items-center">
+                        <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span id="document-name">Loading...</span> • AI-Powered Q&A
+                    </p>
+                </div>
+                <div class="flex items-center space-x-2 text-sm text-gray-500">
+                    <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                    <span id="ai-online-label">AI Assistant Online</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden fade-in">
+            <!-- Chat Header -->
+            <div class="gradient-bg px-6 py-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                    </div>
+                    <div class="text-white">
+                        <h3 class="font-semibold">Legal AI Assistant</h3>
+                        <p class="text-blue-100 text-sm">Ask me anything about your document</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chat-messages" class="chat-container overflow-y-auto p-6 space-y-4 scroll-smooth">
+                <!-- Welcome Message -->
+                <div class="flex items-start space-x-3 chat-message">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div class="message-bubble ai-message rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-blue-600">AI Assistant</span>
+                            <span class="text-xs text-gray-500" id="welcome-time">--</span>
+                        </div>
+                        <div class="text-gray-800">
+                            <p class="mb-2">👋 Hello! I'm your AI legal assistant. I've analyzed your document and I'm here to answer any questions you might have.</p>
+                            <p class="text-sm text-gray-600">You can ask me about:</p>
+                            <ul class="text-sm text-gray-600 mt-1 ml-4 space-y-1">
+                                <li>• Specific clauses and their implications</li>
+                                <li>• Risk factors and how to mitigate them</li>
+                                <li>• Legal terminology explanations</li>
+                                <li>• Next steps and recommendations</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggested Questions -->
+            <div id="suggested-questions" class="px-6 pb-4">
+                <h4 id="suggested-heading" class="text-sm font-medium text-gray-700 mb-3">Suggested Questions:</h4>
+                <div class="flex flex-wrap gap-2">
+                    <button id="q1" onclick="askQuestion(translations[currentLang].q1 || 'What are the main risks in this document?')" class="suggested-question px-3 py-2 bg-blue-50 text-blue-700 rounded-full text-sm font-medium hover:bg-blue-100">
+                        What are the main risks?
+                    </button>
+                    <button id="q2" onclick="askQuestion(translations[currentLang].q2 || 'Can you explain the payment terms?')" class="suggested-question px-3 py-2 bg-green-50 text-green-700 rounded-full text-sm font-medium hover:bg-green-100">
+                        Explain payment terms
+                    </button>
+                    <button id="q3" onclick="askQuestion(translations[currentLang].q3 || 'What should I be careful about?')" class="suggested-question px-3 py-2 bg-yellow-50 text-yellow-700 rounded-full text-sm font-medium hover:bg-yellow-100">
+                        What to be careful about?
+                    </button>
+                    <button id="q4" onclick="askQuestion(translations[currentLang].q4 || 'How can I terminate this agreement?')" class="suggested-question px-3 py-2 bg-purple-50 text-purple-700 rounded-full text-sm font-medium hover:bg-purple-100">
+                        How to terminate?
+                    </button>
+                    <button id="q5" onclick="askQuestion(translations[currentLang].q5 || 'Are there any hidden fees?')" class="suggested-question px-3 py-2 bg-red-50 text-red-700 rounded-full text-sm font-medium hover:bg-red-100">
+                        Hidden fees?
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="border-t border-gray-200 p-4">
+                <div class="flex space-x-3">
+                    <div class="flex-1">
+                        <div class="relative">
+                            <input
+                                type="text"
+                                id="message-input"
+                                placeholder="Ask a question about your document..."
+                                class="chat-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 pr-12"
+                                onkeypress="handleKeyPress(event)"
+                            >
+                            <button
+                                onclick="sendMessage()"
+                                id="send-button"
+                                class="absolute right-2 top-2 p-2 text-gray-400 hover:text-blue-600 transition-colors duration-200"
+                            >
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between mt-2 text-xs text-gray-500">
+                    <span>Press Enter to send, or use the suggested questions above</span>
+                    <span id="typing-indicator" class="hidden">AI is typing...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-6 grid md:grid-cols-3 gap-4 fade-in">
+            <button onclick="openWhatIfPage()" class="flex items-center p-4 bg-white rounded-lg shadow hover:shadow-md transition-shadow duration-200">
+                <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg class="h-5 w-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                </div>
+                <div class="text-left">
+                    <h4 class="font-medium text-gray-900">What-If Scenarios</h4>
+                    <p class="text-sm text-gray-600">Explore different scenarios</p>
+                </div>
+            </button>
+
+            <button onclick="exportChat()" class="flex items-center p-4 bg-white rounded-lg shadow hover:shadow-md transition-shadow duration-200">
+                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div class="text-left">
+                    <h4 id="export-title" class="font-medium text-gray-900">Export Chat</h4>
+                    <p id="export-sub" class="text-sm text-gray-600">Save conversation history</p>
+                </div>
+            </button>
+
+            <button onclick="clearChat()" class="flex items-center p-4 bg-white rounded-lg shadow hover:shadow-md transition-shadow duration-200">
+                <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </div>
+                <div class="text-left">
+                    <h4 id="clear-title" class="font-medium text-gray-900">Clear Chat</h4>
+                    <p id="clear-sub" class="text-sm text-gray-600">Start fresh conversation</p>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentAnalysis = null;
+        let chatHistory = [];
+        let isAiTyping = false;
+        let currentLang = 'en';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAnalysisData();
+            loadChatHistory();
+            setupWelcomeTime();
+            focusInput();
+        });
+
+        function loadAnalysisData() {
+            // Get analysis ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const analysisId = urlParams.get('id');
+            
+            if (!analysisId) {
+                window.location.href = 'upload.html';
+                return;
+            }
+
+            // Load analysis data from localStorage
+            currentAnalysis = JSON.parse(localStorage.getItem('currentAnalysis'));
+            
+            if (!currentAnalysis) {
+                window.location.href = 'upload.html';
+                return;
+            }
+
+            // Update document name
+            document.getElementById('document-name').textContent = currentAnalysis.fileName;
+        }
+
+        function loadChatHistory() {
+            // Load existing chat history if available
+            const savedChat = localStorage.getItem(`chat_${currentAnalysis.id}`);
+            if (savedChat) {
+                chatHistory = JSON.parse(savedChat);
+                renderChatHistory();
+            }
+        }
+
+        function renderChatHistory() {
+            const messagesContainer = document.getElementById('chat-messages');
+            
+            // Clear existing messages except welcome
+            const welcomeMessage = messagesContainer.firstElementChild;
+            messagesContainer.innerHTML = '';
+            messagesContainer.appendChild(welcomeMessage);
+            
+            // Render chat history
+            chatHistory.forEach(message => {
+                addMessageToUI(message.content, message.isUser, message.timestamp, false);
+            });
+
+            scrollToBottom();
+        }
+
+        function setupWelcomeTime() {
+            const now = new Date();
+            document.getElementById('welcome-time').textContent = formatTime(now);
+        }
+
+        function focusInput() {
+            document.getElementById('message-input').focus();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function askQuestion(question) {
+            document.getElementById('message-input').value = question;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (!message || isAiTyping) return;
+
+            // Add user message
+            addMessageToUI(message, true, new Date(), true);
+            
+            // Clear input
+            input.value = '';
+            
+            // Save to chat history
+            chatHistory.push({
+                content: message,
+                isUser: true,
+                timestamp: new Date()
+            });
+            
+            // Show AI typing indicator
+            showAiTyping();
+            
+            // Simulate AI response
+            setTimeout(() => {
+                const aiResponse = generateAiResponse(message);
+                addMessageToUI(aiResponse, false, new Date(), true);
+                
+                // Save AI response to history
+                chatHistory.push({
+                    content: aiResponse,
+                    isUser: false,
+                    timestamp: new Date()
+                });
+                
+                hideAiTyping();
+                saveChatHistory();
+            }, 1500 + Math.random() * 2000); // Random delay for realism
+        }
+
+        function trText(text) {
+            if (currentLang === 'en') return text;
+            const map = [
+                [/\bAgreement\b/gi, 'समझौता'], [/\bContract\b/gi, 'अनुबंध'], [/clause/gi, 'धारा'],
+                [/payment/gi, 'भुगतान'], [/fee/gi, 'शुल्क'], [/cost/gi, 'लागत'],
+                [/risk/gi, 'जोखिम'], [/high risk/gi, 'उच्च जोखिम'], [/medium risk/gi, 'मध्यम जोखिम'], [/low risk/gi, 'कम जोखिम'],
+                [/termination/gi, 'समाप्ति'], [/notice period/gi, 'नोटिस अवधि'], [/auto-?renew/gi, 'स्वतः नवीनीकरण'],
+                [/liability/gi, 'देयता'], [/limitation of liability/gi, 'देयता की सीमा'], [/cap/gi, 'सीमा'],
+                [/confidentiality/gi, 'गोपनीयता'], [/non-disclosure|nda/gi, 'गैर-प्रकटीकरण'],
+                [/arbitration/gi, 'पंचनिर्णय'], [/jurisdiction/gi, 'अधिकार क्षेत्र'], [/governing law/gi, 'प्रभावी क़ानून'],
+                [/penalty/gi, 'दंड'], [/late fee/gi, 'देरी शुल्क'], [/interest/gi, 'ब्याज'],
+                [/warranty/gi, 'गारंटी'], [/guarantee/gi, 'गारंटी'], [/indemnity|indemnification/gi, 'क्षतिपूर्ति'],
+                [/intellectual property|ip rights/gi, 'बौद्धिक संपदा अधिकार'], [/deliverables?/gi, 'प्रदाय'], [/service level|sla/gi, 'सेवा स्तर'],
+                [/privacy/gi, 'गोपनीयता'], [/data processing/gi, 'डाटा प्रसंस्करण'], [/compliance/gi, 'अनुपालन'],
+                [/breach/gi, 'उल्लंघन'], [/damages/gi, 'हानि'], [/liquidated damages/gi, 'निर्धारित हर्जाना']
+            ];
+            let out = text;
+            map.forEach(([re, hi]) => { out = out.replace(re, hi); });
+            return out;
+        }
+
+        function addMessageToUI(content, isUser, timestamp, animate = false) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            
+            if (animate) {
+                messageDiv.className = 'flex items-start space-x-3 chat-message';
+            } else {
+                messageDiv.className = 'flex items-start space-x-3';
+            }
+            
+            const avatarClass = isUser ? 'bg-blue-600' : 'bg-blue-100';
+            const avatarContent = isUser 
+                ? `<svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                   </svg>`
+                : `<svg class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                   </svg>`;
+            
+            const messageClass = isUser ? 'user-message text-white' : 'ai-message';
+            const senderName = isUser ? (currentLang==='hi'?'आप':'You') : (currentLang==='hi'?'AI सहायक':'AI Assistant');
+            const senderColor = isUser ? 'text-blue-100' : 'text-blue-600';
+            
+            messageDiv.innerHTML = `
+                <div class="w-8 h-8 ${avatarClass} rounded-full flex items-center justify-center flex-shrink-0">
+                    ${avatarContent}
+                </div>
+                <div class="message-bubble ${messageClass} rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium ${senderColor}">${senderName}</span>
+                        <span class="text-xs opacity-75">${formatTime(timestamp)}</span>
+                    </div>
+                    <div class="whitespace-pre-wrap">${isUser ? content : trText(content)}</div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function showAiTyping() {
+            isAiTyping = true;
+            document.getElementById('typing-indicator').classList.remove('hidden');
+            document.getElementById('send-button').classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        function hideAiTyping() {
+            isAiTyping = false;
+            document.getElementById('typing-indicator').classList.add('hidden');
+            document.getElementById('send-button').classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function generateAiResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            
+            // Context-aware responses based on the analysis
+            if (message.includes('risk') || message.includes('danger')) {
+                return `Based on my analysis of your document, the main risks include:
+
+🔴 High Risk Areas:
+• ${currentAnalysis.redFlags[0]?.title || 'High penalty fees for early termination'}
+• ${currentAnalysis.riskAssessment.categories.find(c => c.level === 'high')?.details || 'Significant financial exposure'}
+
+🟡 Medium Risk Areas:
+• ${currentAnalysis.redFlags[1]?.title || 'Automatic renewal clauses'}
+• Unclear termination procedures
+
+📊 Real-world Example: In a similar contract analysis case, Microsoft Corp avoided $2.3M in penalties by identifying early termination risks and negotiating better terms upfront.
+
+I recommend reviewing these areas carefully and consulting with a legal professional if needed. Would you like me to explain any specific risk in more detail?`;
+            }
+            
+            if (message.includes('payment') || message.includes('fee') || message.includes('cost')) {
+                return `Regarding payment terms in your document:
+
+💰 Key Payment Information:
+• Payment due within 30 days of invoice
+• Late payment penalties may apply
+• Automatic renewal billing
+• Limited refund options
+
+⚠️ Important Considerations:
+• Set up calendar reminders for payment dates
+• Understand penalty fee structure
+• Review refund and cancellation policies
+
+📊 Industry Insight: 67% of businesses that implement payment reminder systems reduce late fees by 40% on average.
+
+Would you like me to explain any specific payment clause in more detail?`;
+            }
+            
+            if (message.includes('terminate') || message.includes('cancel') || message.includes('end')) {
+                return `Here's what you need to know about terminating this agreement:
+
+📋 Termination Process:
+• 60 days written notice required
+• Must be submitted before auto-renewal date
+• Check for penalty fees (up to 50% of remaining value)
+• Follow specific notification procedures
+
+⏰ Important Dates:
+• Set reminders 90 days before renewal
+• Track notice delivery confirmation
+• Review final billing and obligations
+
+📝 Next Steps:
+1. Mark termination deadline on calendar
+2. Draft termination notice in advance
+3. Understand final payment obligations
+
+Need help understanding any specific termination clause?`;
+            }
+            
+            if (message.includes('careful') || message.includes('watch') || message.includes('attention')) {
+                return `Here are the key things to watch out for:
+
+🚨 Red Flags Identified:
+${currentAnalysis.redFlags.map(flag => `• ${flag.title}: ${flag.description}`).join('\n')}
+
+⚡ Action Items:
+${currentAnalysis.actionItems.slice(0, 3).map((item, index) => `${index + 1}. ${item}`).join('\n')}
+
+💡 My Recommendations:
+• Review all penalty clauses carefully
+• Set up automatic reminders for key dates
+• Consider legal counsel for high-risk items
+• Negotiate unfavorable terms if possible
+
+Would you like me to dive deeper into any of these concerns?`;
+            }
+            
+            if (message.includes('explain') || message.includes('what is') || message.includes('define')) {
+                const clause = currentAnalysis.keyClauses[Math.floor(Math.random() * currentAnalysis.keyClauses.length)];
+                return `Let me explain this key clause from your document:
+
+📋 **${clause.title}**
+*${clause.type.toUpperCase()} • ${clause.importance.toUpperCase()} PRIORITY*
+
+"${clause.text}"
+
+💡 **What this means:**
+${clause.explanation}
+
+🎯 **Why it matters:**
+This clause has ${clause.importance} importance because it affects your ${clause.type} obligations and rights under this agreement.
+
+Would you like me to explain any other clauses or legal terms?`;
+            }
+            
+            if (message.includes('hidden') || message.includes('additional') || message.includes('extra')) {
+                return `Looking for potential hidden costs and additional fees:
+
+💸 **Potential Hidden Costs:**
+• Early termination penalties (up to 50% of remaining value)
+• Late payment fees and interest charges
+• Administrative or processing fees
+• Auto-renewal at potentially higher rates
+
+🔍 **Areas to Review:**
+• Fine print in payment terms section
+• Penalty and fee schedules
+• Service level agreement violations
+• Change order and amendment costs
+
+📝 **Recommendations:**
+1. Request a complete fee schedule
+2. Clarify all potential penalty scenarios
+3. Negotiate cap on additional fees
+4. Get cost estimates in writing
+
+Would you like me to help you identify specific clauses that might contain additional fees?`;
+            }
+            
+            // Default helpful response
+            const responses = [
+                `That's a great question! Based on my analysis of your document, I can see several important considerations. Let me break this down for you:
+
+The document contains ${currentAnalysis.keyClauses.length} key clauses that require attention, with an overall risk level of ${currentAnalysis.riskAssessment.overall}.
+
+The most important aspects to consider are:
+• ${currentAnalysis.summary.keyFindings[0]}
+• ${currentAnalysis.summary.keyFindings[1]}
+
+Would you like me to dive deeper into any specific area? I can explain clauses, discuss risks, or help you understand your rights and obligations.`,
+
+                `I understand you're looking for more information about this aspect of your document. Here's what I found:
+
+${currentAnalysis.summary.overview}
+
+Key areas that might be relevant to your question:
+${currentAnalysis.keyClauses.slice(0, 2).map(clause => `• ${clause.title}: ${clause.explanation}`).join('\n')}
+
+Is there a particular section or clause you'd like me to focus on? I can provide more detailed explanations or help clarify legal terminology.`,
+
+                `Let me help you with that! From my analysis, this document has several important elements that might address your question:
+
+**Document Overview:**
+${currentAnalysis.summary.title} - ${currentAnalysis.riskAssessment.overall} risk level
+
+**Relevant Information:**
+Based on the context of your question, you should pay particular attention to the ${currentAnalysis.keyClauses[0]?.type} clauses, especially regarding ${currentAnalysis.keyClauses[0]?.title.toLowerCase()}.
+
+Would you like me to explain any specific terms, walk through the implications, or help you understand what actions you should take?`
+            ];
+            
+            let r = responses[Math.floor(Math.random() * responses.length)];
+            if (currentLang === 'hi') r = trText(r);
+            return r;
+        }
+
+        function scrollToBottom() {
+            const messagesContainer = document.getElementById('chat-messages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        function saveChatHistory() {
+            localStorage.setItem(`chat_${currentAnalysis.id}`, JSON.stringify(chatHistory));
+        }
+
+        function clearChat() {
+            if (confirm('Are you sure you want to clear the chat history? This action cannot be undone.')) {
+                chatHistory = [];
+                localStorage.removeItem(`chat_${currentAnalysis.id}`);
+                
+                // Clear messages except welcome
+                const messagesContainer = document.getElementById('chat-messages');
+                const welcomeMessage = messagesContainer.firstElementChild;
+                messagesContainer.innerHTML = '';
+                messagesContainer.appendChild(welcomeMessage);
+                
+                // Show suggested questions again
+                document.getElementById('suggested-questions').style.display = 'block';
+            }
+        }
+
+        function exportChat() {
+            if (chatHistory.length === 0) {
+                alert('No chat history to export.');
+                return;
+            }
+            
+            let chatText = `Legal Document Q&A Chat Export\n`;
+            chatText += `Document: ${currentAnalysis.fileName}\n`;
+            chatText += `Date: ${new Date().toLocaleDateString()}\n`;
+            chatText += `\n${'='.repeat(50)}\n\n`;
+            
+            chatHistory.forEach((message, index) => {
+                const sender = message.isUser ? 'You' : 'AI Assistant';
+                const time = new Date(message.timestamp).toLocaleString();
+                chatText += `[${time}] ${sender}:\n${message.content}\n\n`;
+            });
+            
+            // Create and download file
+            const blob = new Blob([chatText], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `legal-chat-${currentAnalysis.id}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+
+        function goBackToAnalysis() {
+            if (currentAnalysis) {
+                window.location.href = `analysis.html?id=${currentAnalysis.id}`;
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        function openWhatIfPage() {
+            if (currentAnalysis) {
+                window.location.href = `whatif.html?id=${currentAnalysis.id}`;
+            }
+        }
+
+        // Hide suggested questions after first message
+        function hideSuggestedQuestions() {
+            if (chatHistory.length > 0) {
+                document.getElementById('suggested-questions').style.display = 'none';
+            }
+        }
+
+        // Monitor chat history changes
+        setInterval(() => {
+            if (chatHistory.length > 0) {
+                hideSuggestedQuestions();
+            }
+        }, 500);
+
+        // Multi-language support
+        const translations = {
+            en: {
+                title: 'Document Q&A',
+                subtitle: 'AI-Powered Q&A',
+                askQuestion: 'Ask a question about your document...',
+                aiAssistantOnline: 'AI Assistant Online',
+                suggested: 'Suggested Questions:',
+                q1: 'What are the main risks in this document?',
+                q2: 'Can you explain the payment terms?',
+                q3: 'What should I be careful about?',
+                q4: 'How can I terminate this agreement?',
+                q5: 'Are there any hidden fees?',
+                exportTitle: 'Export Chat',
+                exportSub: 'Save conversation history',
+                clearTitle: 'Clear Chat',
+                clearSub: 'Start fresh conversation',
+                typing: 'AI is typing...'
+            },
+            hi: {
+                title: 'दस्तावेज़ प्रश्नोत्तर',
+                subtitle: 'एआई-संचालित प्रश्नोत्तर',
+                askQuestion: 'अपने दस्तावेज़ के बारे में प्रश्न पूछें...',
+                aiAssistantOnline: 'एआई सहायक ऑनलाइन',
+                suggested: 'सुझाए गए प्रश्न:',
+                q1: 'इस दस्तावेज़ में मुख्य जोखिम क्या हैं?',
+                q2: 'क्या आप भुगतान शर्तों को समझा सकते हैं?',
+                q3: 'मुझे किन बातों का ध्यान रखना चाहिए?',
+                q4: 'मैं इस समझौते को कैसे समाप्त कर सकता/सकती हूँ?',
+                q5: 'क्या कोई छिपे हुए शुल्क हैं?',
+                exportTitle: 'चैट निर्यात करें',
+                exportSub: 'वार्तालाप इतिहास सहेजें',
+                clearTitle: 'चैट साफ़ करें',
+                clearSub: 'नई बातचीत शुरू करें',
+                typing: 'एआई टाइप कर रहा है...'
+            }
+        };
+
+        function changeLanguage() {
+            currentLang = document.getElementById('language-selector').value;
+            const t = translations[currentLang];
+            // Header
+            document.querySelector('h1').textContent = t.title;
+            document.getElementById('document-name').nextSibling && (document.getElementById('document-name').parentElement.childNodes[2].textContent = ' • ' + t.subtitle);
+            document.getElementById('ai-online-label').textContent = t.aiAssistantOnline;
+            // Input
+            document.getElementById('message-input').placeholder = t.askQuestion;
+            document.getElementById('typing-indicator').textContent = t.typing;
+            // Suggested questions
+            document.getElementById('suggested-heading').textContent = t.suggested;
+            document.getElementById('q1').textContent = t.q1;
+            document.getElementById('q2').textContent = t.q2;
+            document.getElementById('q3').textContent = t.q3;
+            document.getElementById('q4').textContent = t.q4;
+            document.getElementById('q5').textContent = t.q5;
+            // Cards
+            document.getElementById('export-title').textContent = t.exportTitle;
+            document.getElementById('export-sub').textContent = t.exportSub;
+            document.getElementById('clear-title').textContent = t.clearTitle;
+            document.getElementById('clear-sub').textContent = t.clearSub;
+            // Rerender chat messages for AI content translation
+            renderChatHistory();
+        }
+
+        function showLoginModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900">Welcome Back</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <button onclick="handleLogin()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition duration-300">
+                            Sign In
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showSignupModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="montserrat text-2xl font-bold text-gray-900">Create Account</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <button onclick="handleSignup()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition duration-300">
+                            Create Account
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function handleLogin() {
+            alert('Login successful!');
+            document.querySelector('.fixed').remove();
+        }
+
+        function handleSignup() {
+            alert('Account created!');
+            document.querySelector('.fixed').remove();
+        }
+    </script>
+</body>
+</html>
